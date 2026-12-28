@@ -2,7 +2,7 @@
 
 [Português](README.md) | **English**
 
-<img src="docs/art/blupy-em-acao.png" alt="Blupy, the little blue pixel-art whale, beside a monitor while the agent uses the computer" width="578">
+<img src="docs/art/blupy-animacoes.gif" alt="Animated GIF of Blupy, the little blue pixel-art whale: thinking, reasoning, using the computer, celebrating and dancing" width="896">
 
 **Blupy is a little blue pixel-art whale buddy for DeepSeek Harness (DSH).** He lives in a strip below the composer and acts out what the agent is doing: thinking, running commands, editing code, reading, browsing, writing replies, celebrating, napping, goofing off while waiting, and following subagents as mini helpers. Inspired by the ideas of [busy-clawd](https://github.com/samyin999/busy-clawd), he is an independent project — **not a copy**. The code and art are original, and the character is neither Clawd nor an Anthropic mark.
 
@@ -34,6 +34,7 @@ Tools are mapped **by tool name and event type**, never by their contents. Unkno
 ### More to see and do
 
 - **27 idle tricks** — bubbles, sneeze, yawn, stretch, dance, humming, visiting fish, jellyfish, rainbow spout, shooting star, peekaboo, giant bubble, itchy flipper, hops, twirl, hiccups, mesmerised, whispering, quick nap, bubble pile, head pat, wave and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
+- **Unobstructed previews** — every trick has a **Try it** button. Clicking it closes the wardrobe so you can watch the animation on the real stage; when it finishes, the panel comes back exactly where you left it (same tab, scroll position and focused button).
 - **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). More than the limit adds a counter with orbiting dots. A finished mini hops, shows a green check and leaves; failures show a red X.
 - **Wardrobe** — open with the **gear button** or **right-click** on Blupy. There are **23 ready-made outfits**, **8 palettes** (Cobalt, Midnight, Aurora, Violet, Coral, Emerald, Solar, Ice) and **30 mix-and-match accessories**: 15 hats, 6 face items, 9 body items. Picking any accessory switches the look to “Custom”.
 - **Blupy’s language** — an explicit choice of **Automatic (DSH language)**, **Português** or **English** in Settings. It switches the wardrobe, buttons, labels and live caption right away, regardless of the DSH interface language.
@@ -73,7 +74,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.1.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.1/dsh-blupy-1.1.1.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.2.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.2.0/dsh-blupy-1.2.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 
@@ -125,10 +126,12 @@ No external dependencies; Node 24+ is enough.
 
 ```sh
 node scripts/build-client.mjs     # regenerate client.js from src/client/*.js
-node --test tests/*.test.mjs      # 16 tests: Host, privacy, long-poll, rendering and state
+node --test tests/*.test.mjs      # 28 tests: Host, privacy, long-poll, rendering, state and preview
 ```
 
 `client.js` is one artifact in DSH's `window.__ModuleLoader__` format, concatenated from `src/client/`. Edit the sources and run the build; do not edit `client.js` by hand. Host code is `index.js`; locale metadata is in `locale/`; live-UI screenshots are in `docs/art/`.
+
+The GIF at the top is rendered by Blupy's own engine: `node scripts/render-demo-frames.mjs release/demo-frames` renders the frames and `python scripts/make_demo_gif.py release/demo-frames docs/art/blupy-animacoes.gif` assembles the GIF (optional; needs Pillow and numpy, like the icon generator).
 
 ## Publishing and contributing
 

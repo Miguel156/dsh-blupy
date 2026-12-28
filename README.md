@@ -2,11 +2,11 @@
 
 **Português** | [English](README.en.md)
 
-<img src="docs/art/blupy-em-acao.png" alt="Blupy, a baleinha azul em pixel art, ao lado de um monitor enquanto o agente usa o computador" width="578">
+<img src="docs/art/blupy-animacoes.gif" alt="GIF animado do Blupy, a baleinha azul em pixel art: pensando, raciocinando, usando o computador, comemorando e dançando" width="896">
 
 **Blupy é um bonequinho baleinha azul em pixel art para o DeepSeek Harness (DSH).** Ele mora na faixa abaixo do compositor e encena o que o agente está fazendo — pensa, roda comandos, edita código, lê, navega, escreve respostas, comemora, dorme, brinca enquanto espera e acompanha os subagentes como mini-ajudantes. Inspirado nas ideias do [busy-clawd](https://github.com/samyin999/busy-clawd), é um projeto independente e **não uma cópia**: código e arte são originais, e o personagem não é o Clawd nem usa a marca da Anthropic.
 
-[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.3-4d6bfe)](package.json) [![Testes](https://img.shields.io/badge/testes-16%20passando-2bbb8a)](tests) [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-88a8ff)](LICENSE) [![Rede](https://img.shields.io/badge/rede-nenhuma%20requisi%C3%A7%C3%A3o%20externa-7a869d)](#privacidade-e-permiss%C3%B5es)
+[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.3-4d6bfe)](package.json) [![Testes](https://img.shields.io/badge/testes-28%20passando-2bbb8a)](tests) [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-88a8ff)](LICENSE) [![Rede](https://img.shields.io/badge/rede-nenhuma%20requisi%C3%A7%C3%A3o%20externa-7a869d)](#privacidade-e-permiss%C3%B5es)
 
 > Projeto de fã, não afiliado nem endossado pela DeepSeek ou pela Anthropic. DeepSeek e DeepSeek Harness são marcas de seus donos. O Blupy é um personagem original; o busy-clawd foi inspiração conceitual.
 
@@ -36,6 +36,7 @@ O mapeamento é feito **pelo nome da ferramenta e pelo tipo do evento**, nunca p
 ### Mais coisas para ver e fazer
 
 - **27 brincadeiras ociosas** — bolhas, espirro, bocejo, alongamento, dancinha, cantarola, peixinho visitante, água-viva, arco-íris no jato, estrela cadente, esconde-esconde, bolha gigante, coceira, pulinhos, pirueta, soluço, hipnose, cochicho, soneca rápida, montinho de bolhas, carinho, aceno e mais. Dá para desligar cada uma e **experimentar qualquer uma na hora** pela aba Animações.
+- **Prévia sem estorvo** — cada brincadeira tem um botão **Experimentar**. Ao clicar, o guarda-roupa fecha para você ver a animação rodando no palco de verdade; quando ela termina, o painel volta sozinho exatamente onde você parou (mesma aba, rolagem e botão em foco).
 - **Mini-ajudantes** — cada subagente vira um mini Blupy trabalhando no laptop, até o limite escolhido (padrão 5, de 0 a 5). Se chegarem mais do que o limite, aparece um contador com bolinhas orbitando. Quando um mini termina, ele pula, mostra o visto verde e sai; se falhar, aparece um X vermelho.
 - **Guarda-roupa** — abra com o **botão de engrenagem** ou com o **botão direito** no Blupy. São **23 figurinos prontos**, **8 paletas** (Cobalto, Meia-noite, Aurora, Violeta, Coral, Esmeralda, Solar e Gelo) e **30 acessórios** para misturar: 15 chapéus, 6 itens de rosto e 9 itens de corpo. Escolher um acessório transforma o visual em “Personalizado”.
 - **Idioma do Blupy** — escolha explícita entre **Automático (idioma do DSH)**, **Português** e **English** em Ajustes. A troca vale na hora para o guarda-roupa, botões, rótulos e legenda ao vivo, sem depender do idioma da interface do DSH.
@@ -76,7 +77,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.1.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.1/dsh-blupy-1.1.1.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.2.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.2.0/dsh-blupy-1.2.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 
@@ -129,10 +130,12 @@ Sem dependências externas. Precisa apenas de Node 24+ para compilar/testar.
 
 ```sh
 node scripts/build-client.mjs     # gera client.js a partir de src/client/*.js
-node --test tests/*.test.mjs      # 16 testes: Host, privacidade, long-poll, desenho e estado
+node --test tests/*.test.mjs      # 28 testes: Host, privacidade, long-poll, desenho, estado e prévia
 ```
 
 O `client.js` é um único artefato no formato do `window.__ModuleLoader__` do DSH, gerado por concatenação dos fontes em `src/client/`. Edite os fontes e rode o build; não edite `client.js` à mão.
+
+O GIF do topo é renderizado pelo próprio motor do Blupy: `node scripts/render-demo-frames.mjs release/demo-frames` gera os quadros e `python scripts/make_demo_gif.py release/demo-frames docs/art/blupy-animacoes.gif` monta o GIF (opcional; precisa de Pillow e numpy, como o gerador de ícone).
 
 | Arquivo | Papel |
 | --- | --- |

@@ -2681,6 +2681,65 @@ const CSS = `
 }
 `
 
+/* preview.js */
+/* One-shot wardrobe preview flow.
+ *
+ * "Try it" plays an idle on the real stage. While it runs the wardrobe is
+ * closed so the animation is fully visible; when it finishes the wardrobe
+ * reopens and the caller can restore the same tab, scroll offset and focus.
+ */
+const PREVIEW_GRACE_MS = 90
+
+function createPreviewController({ findDuration, play, close, reopen, setTimer = setTimeout, clearTimer = clearTimeout }) {
+  let active = null
+  let resume = null
+  const clearActive = () => {
+    if (!active) return
+    clearTimer(active.timer)
+    active = null
+  }
+  return {
+    start(id, context = {}) {
+      const duration = Number(findDuration(id))
+      if (!(duration > 0)) return false
+      let started = false
+      try { started = play(id) === true } catch {}
+      if (!started) return false
+      clearActive()
+      resume = {
+        scrollTop: Math.max(0, Number(context.scrollTop) || 0),
+        focusId: typeof context.focusId === 'string' && context.focusId ? context.focusId : null,
+      }
+      const token = { id }
+      active = token
+      token.timer = setTimer(() => {
+        if (active !== token) return
+        active = null
+        reopen()
+      }, duration + PREVIEW_GRACE_MS)
+      close()
+      return true
+    },
+    /** User manually reopened during a preview: stop the timer, but keep the saved spot. */
+    interrupt() {
+      if (!active) return false
+      clearActive()
+      return true
+    },
+    /** Cancel active preview and discard any pending restore (e.g. reset). */
+    cancel() {
+      clearActive()
+      resume = null
+    },
+    takeResume() {
+      const value = resume
+      resume = null
+      return value
+    },
+    get activeId() { return active ? active.id : null },
+  }
+}
+
 /* ui.js */
 /* Wardrobe store, React components and the Host telemetry client. */
 
@@ -2760,6 +2819,7 @@ const wardrobeStore = {
     this.emit()
   },
   reset() {
+    try { previewController.cancel() } catch {}
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.removeItem(STORAGE_KEY)
@@ -2782,10 +2842,34 @@ const wardrobeStore = {
   setSessionId(sessionId) {
     if (this.sessionId !== sessionId) { this.sessionId = sessionId; this.emit() }
   },
-  openFor(sessionId) { if (sessionId) this.sessionId = sessionId; this.open = true; this.emit() },
+  openFor(sessionId) {
+    try { previewController.interrupt() } catch {}
+    if (sessionId) this.sessionId = sessionId
+    this.open = true
+    this.emit()
+  },
   close() { if (this.open) { this.open = false; this.emit() } },
-  playIdle(id) { try { this.engine?.playIdle(id, true) } catch {} },
+  playIdle(id, context) { return previewController.start(id, context || {}) },
+  takePreviewResume() { return previewController.takeResume() },
 }
+
+const previewController = createPreviewController({
+  findDuration: id => IDLES.find(item => item.id === id)?.dur || 0,
+  play: id => {
+    const engine = wardrobeStore.engine
+    if (!engine) return false
+    try { return engine.playIdle(id, true) === true } catch { return false }
+  },
+  close: () => {
+    if (!wardrobeStore.open) return
+    wardrobeStore.open = false
+    wardrobeStore.emit()
+  },
+  reopen: () => {
+    wardrobeStore.open = true
+    wardrobeStore.emit()
+  },
+})
 
 function useWardrobe() {
   // useSyncExternalStore closes the race where the overlay anchor is measured
@@ -3077,6 +3161,7 @@ function WardrobeOverlay() {
   const [tab, setTab] = React.useState('outfits')
   const dialogRef = React.useRef(null)
   const closeRef = React.useRef(null)
+  const contentRef = React.useRef(null)
   const open = wardrobeStore.open
   const settings = wardrobeStore.settings
   const active = effectiveSettings(settings, hour)
@@ -3096,7 +3181,16 @@ function WardrobeOverlay() {
       else if (!event.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) { event.preventDefault(); first.focus() }
     }
     document.addEventListener('keydown', onKey, true)
-    const id = setTimeout(() => closeRef.current?.focus(), 30)
+    const id = setTimeout(() => {
+      const resume = wardrobeStore.takePreviewResume()
+      if (resume) {
+        const content = contentRef.current
+        if (content) content.scrollTop = resume.scrollTop
+        const target = resume.focusId && typeof document !== 'undefined' ? document.getElementById(resume.focusId) : null
+        if (target && typeof target.focus === 'function') { target.focus(); return }
+      }
+      closeRef.current?.focus()
+    }, 30)
     return () => {
       clearTimeout(id)
       document.removeEventListener('keydown', onKey, true)
@@ -3124,7 +3218,16 @@ function WardrobeOverlay() {
     return h('div', { className: 'bd-check', key: id },
       h('input', { id: `bd-${group}-${id}`, type: 'checkbox', checked, onChange: event => toggleAnim(id, event.target.checked) }),
       h('label', { htmlFor: `bd-${group}-${id}`, style: { flex: 1, cursor: 'pointer', minWidth: 0 } }, tr(`${group === 'gag' ? 'gag' : 'anim'}.${id}`)),
-      playable ? h('button', { type: 'button', className: 'bd-test', onClick: () => wardrobeStore.playIdle(id), title: tr('try') }, tr('try')) : null,
+      playable ? h('button', {
+        type: 'button', id: `bd-try-${id}`, className: 'bd-test', title: tr('try'),
+        'aria-label': `${tr('try')}: ${tr(`gag.${id}`)}`,
+        onClick: (event) => {
+          wardrobeStore.playIdle(id, {
+            scrollTop: contentRef.current?.scrollTop ?? 0,
+            focusId: event.currentTarget.id,
+          })
+        },
+      }, tr('try')) : null,
     )
   }
   const showcase = h('div', { className: 'bd-showcase' },
@@ -3229,7 +3332,7 @@ function WardrobeOverlay() {
           'aria-controls': `bd-panel-${id}`, tabIndex: tab === id ? 0 : -1, onClick: () => setTabFocus(id),
         }, tr(label))),
       ),
-      h('div', { className: 'bd-content', role: 'tabpanel', id: `bd-panel-${tab}`, 'aria-labelledby': `bd-tab-${tab}` }, body),
+      h('div', { className: 'bd-content', ref: contentRef, role: 'tabpanel', id: `bd-panel-${tab}`, 'aria-labelledby': `bd-tab-${tab}` }, body),
       h('div', { className: 'bd-foot' },
         h('span', null, tr('footer')),
         h('span', { className: 'bd-footer-tip' }, tr('shortcutHint')),

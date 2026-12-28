@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-28
+
+- **Experimentar sem estorvo:** na aba Animações, clicar em **Experimentar** agora fecha o guarda-roupa para a animação rodar no palco real, em tela cheia. Quando ela termina, o painel reabre sozinho exatamente onde estava: mesma aba, mesma rolagem e foco no botão clicado. Se você reabrir o guarda-roupa manualmente no meio da prévia, ela é interrompida e a posição também é preservada.
+- **GIF animado no topo do GitHub:** o README em português e inglês agora abre com um GIF 896×120 gerado pelo próprio motor do Blupy, mostrando as animações reais de pensando, raciocinando, usando o computador, comemorando e dançando (loop de ~15 s, paleta compartilhada e visual pixel-perfect). Os scripts `scripts/render-demo-frames.mjs` e `scripts/make_demo_gif.py` permitem regerar o GIF. A captura fixa anterior continua disponível em `docs/art/blupy-em-acao.png` para o catálogo.
+- **Testes:** 28 testes, incluindo o controlador de prévia (duração, reabertura, interrupção, cancelamento e restauração de rolagem/foco).
+
 ## 1.1.1 — 2026-12-28
 
 - **Cena de computador mais junto e mais clara:** o mascote agora fica ao lado do monitor (antes havia um vão largo entre os dois). Durante o uso do computador, a bolha de pensamento aparece à esquerda do Blupy, sem encostar no monitor, no mouse ou nas luzes da tela.
