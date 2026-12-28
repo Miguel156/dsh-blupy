@@ -281,17 +281,59 @@ function drawWork(engine, g, now, pal, kind) {
   const a = { pal, hat: settings.hat, face: settings.face, body: settings.body }
   switch (kind) {
     case 'thinking': {
-      const y = BASE_Y + Math.sin(now * 0.005) * 1.3
-      paintBlupy(g, 212, y, MAIN_R, { ...a, eye: 'normal', mouth: 'flat', armL: 'rest', armR: 'head', lookX: 0.7, lookY: -0.9, phase })
-      drawThoughtBubble(g, 232, 28, MAIN_R, (now % 3400) / 1000, 3, C.cloud)
+      // An unmistakable "I am thinking" beat: bobbing weight shifts, a
+      // tapping flipper under the chin and a pulsing thought cloud with
+      // orbiting ideas. All motion is driven by `now`, so it never stalls.
+      const beat = now * 0.006
+      const bob = Math.abs(Math.sin(beat * 1.7)) * 2.4
+      const tilt = Math.sin(beat * 0.85) * 2.2
+      const x = 214 + tilt
+      const y = BASE_Y - bob + Math.sin(beat * 0.7) * 0.7
+      paintBlupy(g, x, y, MAIN_R, {
+        ...a, eye: 'normal', mouth: 'flat',
+        armL: 'rest', armR: Math.sin(beat * 3.2) > 0 ? 'head' : 'mid',
+        lookX: 0.7, lookY: -0.9, phase: phase + beat * 0.5,
+      })
+      const thinkT = (now % 3600) / 1000
+      drawThoughtBubble(g, x + 20, y - 26, MAIN_R, thinkT, 3 + (Math.floor(now / 600) % 2 === 0 ? 1 : 0), C.cloud)
+      // Three idea sparks orbit the cloud; a small gear keeps turning nearby.
+      for (let i = 0; i < 3; i++) {
+        const ang = now * 0.0034 + i * (Math.PI * 2 / 3)
+        const sx = 270 + Math.cos(ang) * 21
+        const sy = 21 + Math.sin(ang) * 8
+        const pulse = 0.55 + 0.45 * Math.abs(Math.sin(now * 0.006 + i * 1.3))
+        const col = i === 0 ? C.gold : i === 1 ? C.aqua : C.pink
+        drawSpark(g, sx, sy, pulse > 0.78 ? 2 : 1, col, pulse)
+        if (pulse > 0.72) drawSpark(g, sx, sy, 0, C.white, 1)
+      }
+      drawGear(g, 246 + Math.sin(now * 0.0021) * 1.5, 42, phase * 2.4, C.aqua)
+      // tiny thought bubbles drifting up from his blowhole
+      for (let i = 0; i < 2; i++) {
+        const k = ((now % 2600) / 2600 + i * 0.46) % 1
+        drawBubble(g, x + 1 + Math.sin(k * 7 + i) * 5, y - 36 - k * 12, 1.3 + k * 1.2, (1 - k) * 0.7)
+      }
       break
     }
     case 'reasoning': {
       const x = 192
-      drawThoughtBubble(g, x + 28, 26, MAIN_R, (now % 4200) / 1100, 4, C.cloud)
+      const thinkBeat = now * 0.007
+      drawThoughtBubble(g, x + 28, 25 + Math.sin(thinkBeat * 0.6) * 1.2, MAIN_R, (now % 4200) / 1050, 4, C.cloud)
       drawCodePage(g, x + 96, 14, phase, false)
+      // scrolling "reading" highlight on the code page
+      const scan = (now * 0.018) % 24
+      g.rect(x + 73, 14 + scan, 28, 1, 'rgba(255,227,110,0.72)')
       drawTinyLaptop(g, x, 52, 1, '#3f5990', C.aqua)
-      paintBlupy(g, x, BASE_Y + Math.sin(now * 0.004) * 0.8, MAIN_R, { ...a, eye: 'focus', mouth: 'flat', armL: 'mid', armR: 'mid', lookX: 0.6, lookY: -0.7, phase })
+      const typeBeat = Math.sin(thinkBeat * 2.6) > 0
+      paintBlupy(g, x, BASE_Y + Math.sin(now * 0.004) * 1.3 - Math.abs(Math.sin(thinkBeat * 0.5)) * 1.3, MAIN_R, {
+        ...a, eye: 'focus', mouth: 'flat',
+        armL: typeBeat ? 'mid' : 'up', armR: typeBeat ? 'up' : 'mid',
+        lookX: 0.6, lookY: -0.7, phase: phase * 1.4,
+      })
+      for (let i = 0; i < 3; i++) {
+        const ang = now * 0.0038 + i * (Math.PI * 2 / 3)
+        drawSpark(g, 271 + Math.cos(ang) * 17, 20 + Math.sin(ang) * 7, i === 0 ? 1 : 0, i % 2 ? C.aqua : C.gold, 0.6 + 0.4 * Math.sin(now * 0.007 + i))
+      }
+      drawGear(g, x + 128 + Math.sin(now * 0.0024) * 1.5, 42, phase * 2.8, C.sky)
       break
     }
     case 'reply': {

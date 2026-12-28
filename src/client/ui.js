@@ -3,7 +3,25 @@
 let pluginCtx = null
 let tBound = null
 
+function forcedLanguage() {
+  const pref = wardrobeStore.settings.language
+  return pref !== 'auto' && SELECTABLE_LANGUAGES.includes(pref) ? pref : null
+}
+
+function mascotLanguage() {
+  const forced = forcedLanguage()
+  if (forced) return forced
+  try {
+    const id = String(pluginCtx?.locale?.getLocale?.()?.id ?? '')
+    if (/^pt/i.test(id)) return 'pt'
+    if (/^en/i.test(id)) return 'en'
+  } catch {}
+  return 'pt'
+}
+
 function tr(key) {
+  const forced = forcedLanguage()
+  if (forced) return MESSAGES[forced][key] ?? MESSAGES.en[key] ?? MESSAGES.pt[key] ?? key
   if (tBound) {
     try {
       const v = tBound(key)
@@ -46,9 +64,12 @@ const wardrobeStore = {
   settings: loadSettings(),
   open: false,
   engine: null,
+  anchor: null,
+  sessionId: null,
+  version: 0,
   listeners: new Set(),
   subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn) },
-  emit() { for (const fn of [...this.listeners]) { try { fn() } catch {} } },
+  emit() { this.version += 1; for (const fn of [...this.listeners]) { try { fn() } catch {} } },
   update(patch) {
     this.settings = normalizeSettings({ ...this.settings, ...patch })
     saveSettings(this.settings)
@@ -64,14 +85,33 @@ const wardrobeStore = {
     this.settings = normalizeSettings(null)
     this.emit()
   },
-  openFor(sessionId) { this.open = true; this.emit() },
+  setAnchor(rect) {
+    const prev = this.anchor
+    if (!rect) {
+      if (prev !== null) { this.anchor = null; this.emit() }
+      return
+    }
+    if (prev && ['left', 'top', 'width', 'height', 'viewportW', 'viewportH'].every(k => Math.abs(prev[k] - rect[k]) < 0.4)) return
+    this.anchor = rect
+    this.emit()
+  },
+  setSessionId(sessionId) {
+    if (this.sessionId !== sessionId) { this.sessionId = sessionId; this.emit() }
+  },
+  openFor(sessionId) { if (sessionId) this.sessionId = sessionId; this.open = true; this.emit() },
   close() { if (this.open) { this.open = false; this.emit() } },
   playIdle(id) { try { this.engine?.playIdle(id, true) } catch {} },
 }
 
 function useWardrobe() {
-  const [, force] = React.useReducer(x => x + 1, 0)
-  React.useEffect(() => wardrobeStore.subscribe(force), [])
+  // useSyncExternalStore closes the race where the overlay anchor is measured
+  // before a sibling subscriber's effect runs on a fresh page load. With that
+  // race, opening directly in "over the chat" mode could leave the stage
+  // unmounted until another settings change forced a re-render.
+  React.useSyncExternalStore(
+    React.useCallback(cb => wardrobeStore.subscribe(cb), []),
+    React.useCallback(() => wardrobeStore.version, []),
+  )
   return wardrobeStore
 }
 
@@ -108,7 +148,7 @@ function WhaleThumb(props) {
   return h('canvas', { ref, width: 72, height: 78, 'aria-hidden': true })
 }
 
-function BlupyStage({ sessionId }) {
+function BlupyStage({ sessionId, variant = 'dock' }) {
   useWardrobe()
   useLocaleTick()
   const hour = useHour()
@@ -210,26 +250,131 @@ function BlupyStage({ sessionId }) {
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) { event.preventDefault(); openWardrobe(event) }
   }
 
+  const lan = forcedLanguage() || undefined
+  const canvas = h('canvas', { ref: canvasRef, width: W, height: H, 'aria-hidden': true })
+  const controls = h('div', { className: 'bd-controls' },
+    h('button', { type: 'button', className: 'bd-ctl bd-gear', onClick: openWardrobe, 'aria-label': tr('gear'), title: tr('gear') },
+      h('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' },
+        h('path', { d: 'M4 7h8M17 7h3M4 12h3M12 12h8M4 17h9M18 17h2' }),
+        h('circle', { cx: 14.5, cy: 7, r: 2.3 }),
+        h('circle', { cx: 9.5, cy: 12, r: 2.3 }),
+        h('circle', { cx: 15.5, cy: 17, r: 2.3 }),
+      )),
+    h('button', {
+      type: 'button', className: 'bd-ctl bd-minimize', title: tr('minimize'), 'aria-label': tr('minimize'),
+      onClick: (event) => { event.stopPropagation(); wardrobeStore.update({ minimized: true }) },
+    }, h('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' }, h('path', { d: 'M5 12h14' }))),
+  )
   return h(React.Fragment, null,
     h('style', null, CSS),
-    h('div', { className: 'bd-stage' },
-      h('div', { className: 'bd-stage-inner', style: { '--bd-w': `${SIZE_PX[settings.size]}px` } },
-        h('button', {
-          type: 'button', className: 'bd-pet-canvas', onClick, onContextMenu: openWardrobe, onKeyDown,
-          'aria-label': ariaLabel, title: tr('aria.hint'),
-        }, h('canvas', { ref: canvasRef, width: W, height: H, 'aria-hidden': true })),
-        h('button', { type: 'button', className: 'bd-gear', onClick: openWardrobe, 'aria-label': tr('gear'), title: tr('gear') },
-          h('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' },
-            h('path', { d: 'M4 7h8M17 7h3M4 12h3M12 12h8M4 17h9M18 17h2' }),
-            h('circle', { cx: 14.5, cy: 7, r: 2.3 }),
-            h('circle', { cx: 9.5, cy: 12, r: 2.3 }),
-            h('circle', { cx: 15.5, cy: 17, r: 2.3 }),
-          )),
+    h('div', { className: `bd-stage${variant === 'overlay' ? ' bd-stage-overlay' : ''}` },
+      h('div', { className: 'bd-stage-inner', lang: lan, style: { '--bd-w': `${SIZE_PX[settings.size]}px` } },
+        variant === 'overlay'
+          ? h(React.Fragment, null,
+              h('div', { className: 'bd-pet-canvas bd-pet-passive', 'aria-hidden': true }, canvas),
+              h('button', { type: 'button', className: 'bd-overlay-hit', onClick, onContextMenu: openWardrobe, onKeyDown, 'aria-label': ariaLabel, title: tr('aria.hint') }),
+            )
+          : h('button', {
+              type: 'button', className: 'bd-pet-canvas', onClick, onContextMenu: openWardrobe, onKeyDown,
+              'aria-label': ariaLabel, title: tr('aria.hint'),
+            }, canvas),
+        controls,
         connection === 'retry' ? h('span', { className: 'bd-live-offline', 'aria-hidden': true }, tr('status.offline')) : null,
         h('span', { className: 'bd-sr-only', role: 'status', 'aria-live': 'polite' }, `${tr('aria.pet')}: ${statusText}.`),
       ),
     ),
   )
+}
+
+function BlupyRestoreChip() {
+  // The active stage normally owns the stylesheet. When minimized that stage
+  // unmounts, so the compact restore chip must carry the styles with it;
+  // otherwise the overlay wrapper would be unstyled and jump to the page top.
+  return h(React.Fragment, null,
+    h('style', null, CSS),
+    h('button', {
+      type: 'button', className: 'bd-restore', onClick: () => wardrobeStore.update({ minimized: false }),
+      'aria-label': tr('restore'), title: tr('restore'),
+    },
+      h('span', { className: 'bd-restore-badge', 'aria-hidden': true }, 'B'),
+      h('span', null, tr('restore')),
+    ),
+  )
+}
+
+function BlupyDockSeat({ sessionId }) {
+  useWardrobe()
+  useLocaleTick()
+  const settings = wardrobeStore.settings
+  React.useEffect(() => { wardrobeStore.setSessionId(sessionId) }, [sessionId])
+  if (settings.placement !== 'below') return null
+  if (settings.minimized) return h('div', { className: 'bd-restore-wrap' }, h(BlupyRestoreChip))
+  return h(BlupyStage, { sessionId, variant: 'dock' })
+}
+
+function BlupyOverlayAnchor({ sessionId }) {
+  const store = useWardrobe()
+  const placement = store.settings.placement
+  const anchorRef = React.useRef(null)
+  React.useEffect(() => { if (sessionId) wardrobeStore.setSessionId(sessionId) }, [sessionId])
+  React.useEffect(() => {
+    if (placement !== 'above') return undefined
+    const el = anchorRef.current
+    if (!el || typeof window === 'undefined') return undefined
+    let lastKey = ''
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      const rect = { left: r.left, top: r.top, width: r.width, height: r.height, viewportW: window.innerWidth, viewportH: window.innerHeight }
+      const key = [rect.left, rect.top, rect.width, rect.height, rect.viewportW, rect.viewportH].map(n => n.toFixed(1)).join('|')
+      if (key === lastKey) return
+      lastKey = key
+      wardrobeStore.setAnchor(rect)
+    }
+    measure()
+    const raf = requestAnimationFrame(measure)
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    observer?.observe(el.parentElement || el)
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', measure, true)
+    const interval = setInterval(measure, 600)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearInterval(interval)
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure, true)
+      wardrobeStore.setAnchor(null)
+    }
+  }, [placement])
+  if (placement !== 'above') return null
+  return h('div', { ref: anchorRef, className: 'bd-overlay-anchor', 'aria-hidden': true })
+}
+
+function BlupyFloatingSeat() {
+  const store = useWardrobe()
+  useLocaleTick()
+  const settings = store.settings
+  const anchor = store.anchor
+  const sessionId = store.sessionId
+  if (settings.placement !== 'above' || !anchor || !sessionId) return null
+  const vw = anchor.viewportW || window.innerWidth
+  const vh = anchor.viewportH || window.innerHeight
+  const available = Math.max(320, anchor.width - 12)
+  const width = Math.max(320, Math.min(SIZE_PX[settings.size], available, vw - 16))
+  let left = anchor.left + 10
+  if (settings.overlayAlign === 'right') left = anchor.left + anchor.width - width - 10
+  else if (settings.overlayAlign === 'center') left = anchor.left + (anchor.width - width) / 2
+  left = Math.max(8, Math.min(vw - width - 8, left))
+  const bottom = Math.max(8, vh - anchor.top + 4)
+  const justify = settings.overlayAlign === 'right' ? 'flex-end' : settings.overlayAlign === 'center' ? 'center' : 'flex-start'
+  return h('div', {
+    className: 'bd-floating', lang: forcedLanguage() || undefined,
+    style: { left: `${left}px`, bottom: `${bottom}px`, width: `${width}px`, justifyContent: justify },
+  }, settings.minimized ? h(BlupyRestoreChip) : h(BlupyStage, { sessionId, variant: 'overlay' }))
+}
+
+function BlupyOverlayLayer() {
+  return h(React.Fragment, null, h(BlupyFloatingSeat), h(WardrobeOverlay))
 }
 
 function SettingField({ title, help, children }) {
@@ -354,6 +499,14 @@ function WardrobeOverlay() {
     const miniLabel = settings.maxMinis === 0 ? tr('minis.zero') : settings.maxMinis === 1 ? tr('minis.one') : `${settings.maxMinis} minis`
     body = h(React.Fragment, null,
       h('p', { className: 'bd-help', style: { marginBottom: 14 } }, tr('settingsHelp')),
+      h(SettingField, { title: tr('language'), help: tr('language.help') },
+        h(Chips, { value: settings.language, options: [{ value: 'auto', label: tr('language.auto') }, ...SELECTABLE_LANGUAGES.map(id => ({ value: id, label: tr(`language.${id}`) }))], onPick: value => wardrobeStore.update({ language: value }) })),
+      h(SettingField, { title: tr('position'), help: tr('position.help') },
+        h(Chips, { value: settings.placement, options: [{ value: 'below', label: tr('position.below') }, { value: 'above', label: tr('position.above') }], onPick: value => wardrobeStore.update({ placement: value }) }),
+        settings.placement === 'above' ? h(React.Fragment, null,
+          h('div', { className: 'bd-section', style: { marginTop: 11, marginBottom: 6 } }, tr('overlayAlign')),
+          h(Chips, { value: settings.overlayAlign, options: [{ value: 'left', label: tr('align.left') }, { value: 'center', label: tr('align.center') }, { value: 'right', label: tr('align.right') }], onPick: value => wardrobeStore.update({ overlayAlign: value }) }),
+        ) : null),
       h(SettingField, { title: tr('size') },
         h(Chips, { value: settings.size, options: [{ value: 'sm', label: tr('size.sm') }, { value: 'md', label: tr('size.md') }, { value: 'lg', label: tr('size.lg') }], onPick: value => wardrobeStore.update({ size: value }) })),
       h(SettingField, { title: tr('minis'), help: tr('minis.help') },
@@ -379,7 +532,7 @@ function WardrobeOverlay() {
   }
 
   return h('div', {
-    className: 'bd-overlay', role: 'presentation',
+    className: 'bd-overlay', role: 'presentation', lang: forcedLanguage() || undefined,
     onMouseDown: event => { if (event.target === event.currentTarget) wardrobeStore.close() },
   },
     h('div', { className: 'bd-modal', ref: dialogRef, role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'bd-title', tabIndex: -1 },

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 — 2026-12-28
+
+- **Posição sobre a conversa:** novo ajuste opcional “Sobre a conversa” mantém o padrão abaixo do compositor, mas permite flutuar o Blupy acima da caixa de mensagem, em cima do texto, sem reservar espaço no layout. Inclui alinhamento esquerda/centro/direita e acompanha redimensionamentos da janela.
+- **Minimizar e restaurar:** botão “–” ao lado da engrenagem minimiza o mascote para uma pílula compacta “Mostrar Blupy”, nas duas posições. O estado é salvo e o botão de restaurar tem rótulo acessível.
+- **Pensando e raciocinando mais vivos:** cenas reforçadas com balanço, nadadeira tamborilando, bolha pulsante, faíscas e engrenagem girando. No Host, eventos escopados (`agent/assistant-stream`, `subagent/*`, `agent/error`) agora são assinados com `{ global: true }` e `agent/status` running serve de fallback, para o Blupy reagir de verdade durante raciocínio, resposta e ferramentas.
+- **Idioma explícito:** Ajustes → Idioma do Blupy com Automático (idioma do DSH), Português (Brasil) e English. O dicionário inglês foi completado (nomes de figurinos, paletas, chapéus, rostos e animações), e a troca atualiza o guarda-roupa, botões, rótulos e legenda ao vivo na hora.
+- **Documentação para contribuir:** `CONTRIBUTING.md` reescrito com o passo a passo de fork, branch, desenvolvimento, testes, commit e abertura de PR para novas funcionalidades; novo `docs/TRANSLATIONS.md` ensina a adicionar um idioma; novo modelo de PR em `.github/PULL_REQUEST_TEMPLATE.md`.
+- **Testes:** 20 testes cobrindo o listener global e fallback de status no Host, validação dos novos ajustes, cobertura de todos os dicionários e os textos em inglês.
+
 ## 1.0.0 — 2026-12-28
 
 - Primeira release pública do **Blupy**, o bonequinho baleinha azul para o DeepSeek Harness.

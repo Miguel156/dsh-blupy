@@ -231,6 +231,7 @@ export class BlupyHub {
   turnStart(id, turn) {
     if (this.children.has(id)) return
     const s = this.session(id)
+    if (s.state.running) return
     const now = this.now()
     s.state.running = true
     s.state.phase = 'thinking'
@@ -336,6 +337,18 @@ export class BlupyHub {
     this.emit(id, { kind: 'error', failure: classifyFailure(payload.error) })
   }
 
+  /**
+   * Safety net for adapters where a running agent is observed before (or
+   * without) a durable turn/start reaching this plugin. Real stream phases
+   * and tool calls replace this generic thinking state as they arrive.
+   */
+  agentStatus(payload) {
+    const id = payload?.agent?.id
+    if (!id || this.children.has(id)) return
+    if (payload?.status !== 'running') return
+    this.turnStart(id, 0)
+  }
+
   dispose() {
     this.disposed = true
     for (const s of this.sessions.values()) {
@@ -351,16 +364,21 @@ export class BlupyHub {
 /** Attach to a Cordis Host context. Kept separate so tests can drive the Hub alone. */
 export function apply(ctx) {
   const hub = new BlupyHub()
+  // Agent- and subagent-scoped events use a scoped dispatcher. A plugin at the
+  // profile root must explicitly opt in to global delivery; without this,
+  // assistant-stream frames never arrive and reasoning/reply stay invisible.
+  const global = { global: true }
 
   ctx.on('agent/assistant-stream', (payload) => {
     hub.assistantStream(payload?.agent, payload?.frame)
-  })
+  }, global)
   ctx.on('session/event', (session, event) => {
     hub.sessionEvent(session, event)
-  })
-  ctx.on('subagent/start', (info) => hub.subagentStart(info))
-  ctx.on('subagent/end', (info) => hub.subagentEnd(info))
-  ctx.on('agent/error', (payload) => hub.agentError(payload))
+  }, global)
+  ctx.on('agent/status', (payload) => hub.agentStatus(payload), global)
+  ctx.on('subagent/start', (info) => hub.subagentStart(info), global)
+  ctx.on('subagent/end', (info) => hub.subagentEnd(info), global)
+  ctx.on('agent/error', (payload) => hub.agentError(payload), global)
 
   ctx.effect(() => {
     const petRoute = ctx.connection.fetch.register({

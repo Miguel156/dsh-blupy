@@ -7,6 +7,10 @@ function normalizeSettings(raw) {
   if (!BODY_LIST.includes(s.body) && s.body !== 'none') s.body = 'none'
   if (!SIZE_PX[s.size]) s.size = 'md'
   if (!IDLE_EVERY[s.idleRate]) s.idleRate = 'normal'
+  if (!['below', 'above'].includes(s.placement)) s.placement = 'below'
+  if (!['left', 'center', 'right'].includes(s.overlayAlign)) s.overlayAlign = 'right'
+  if (s.language !== 'auto' && !SELECTABLE_LANGUAGES.includes(s.language)) s.language = 'auto'
+  s.minimized = s.minimized === true
   s.maxMinis = Math.max(0, Math.min(5, Number.isFinite(Number(s.maxMinis)) ? Number(s.maxMinis) : 5))
   s.napMinutes = [0, 2, 5, 10].includes(Number(s.napMinutes)) ? Number(s.napMinutes) : 5
   s.motion = ['auto', 'always', 'reduced'].includes(s.motion) ? s.motion : 'auto'

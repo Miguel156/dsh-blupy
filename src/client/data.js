@@ -119,6 +119,10 @@ const DEFAULT_SETTINGS = {
   hat: 'none',
   face: 'none',
   body: 'none',
+  placement: 'below',
+  overlayAlign: 'right',
+  language: 'auto',
+  minimized: false,
   size: 'md',
   maxMinis: 5,
   idleRate: 'normal',
@@ -130,6 +134,11 @@ const DEFAULT_SETTINGS = {
 
 const SIZE_PX = { sm: 760, md: 980, lg: 1120 }
 const IDLE_EVERY = { frequent: 25_000, normal: 60_000, rare: 150_000 }
+// Languages the user can force in Settings → Language. To add a new one:
+// add its full dictionary to MESSAGES (i18n.js), add its code here, add its
+// `language.<id>` label keys, and add locale/<id>.json for the plugin manager.
+// See docs/TRANSLATIONS.md.
+const SELECTABLE_LANGUAGES = ['pt', 'en']
 
 const CATEGORY_PRIORITY = ['command', 'edit', 'reply', 'reasoning', 'web', 'computer', 'mail', 'plan', 'read', 'schedule', 'agent', 'wait', 'tool', 'thinking']
 const TOOL_CATS = ['command', 'edit', 'read', 'web', 'computer', 'mail', 'schedule', 'plan', 'agent', 'wait', 'tool', 'present']

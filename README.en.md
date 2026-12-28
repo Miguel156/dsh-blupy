@@ -12,8 +12,8 @@
 
 | DSH is… | Blupy acts it out |
 | --- | --- |
-| thinking about your message | stands under a thought bubble |
-| reasoning | sits at a laptop with a bubble and code on screen |
+| thinking about your message | rocks in place, taps his flipper and makes the thought bubble pulse with orbiting ideas and a turning gear |
+| reasoning | types at the laptop while the code highlight scrolls and sparks orbit his head |
 | writing the reply | types while a page fills up |
 | running a command (`pwsh`, terminal tools) | taps a keyboard in front of a terminal |
 | editing files | types beside a code page while red and green lines swap with a pencil |
@@ -36,16 +36,18 @@ Tools are mapped **by tool name and event type**, never by their contents. Unkno
 - **27 idle tricks** — bubbles, sneeze, yawn, stretch, dance, humming, visiting fish, jellyfish, rainbow spout, shooting star, peekaboo, giant bubble, itchy flipper, hops, twirl, hiccups, mesmerised, whispering, quick nap, bubble pile, head pat, wave and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
 - **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). More than the limit adds a counter with orbiting dots. A finished mini hops, shows a green check and leaves; failures show a red X.
 - **Wardrobe** — open with the **gear button** or **right-click** on Blupy. There are **23 ready-made outfits**, **8 palettes** (Cobalt, Midnight, Aurora, Violet, Coral, Emerald, Solar, Ice) and **30 mix-and-match accessories**: 15 hats, 6 face items, 9 body items. Picking any accessory switches the look to “Custom”.
+- **Blupy’s language** — an explicit choice of **Automatic (DSH language)**, **Português** or **English** in Settings. It switches the wardrobe, buttons, labels and live caption right away, regardless of the DSH interface language.
+- **Position and minimize** — the default stays below the composer. Under Settings → Position, choose **Over the chat** to float Blupy **above the message box, on top of the transcript**, without reserving layout space; you can align him left, center or right. The **“–”** button next to the gear minimizes him into a small **“Show Blupy”** pill that restores him with one click.
 - **Settings** — size (Small/Medium/Large), number of minis, idle frequency, nap delay, motion (Automatic/Always/Reduced) and automatic clock outfit (Cobalt by day, Night from 6 pm to 6 am).
 - **Four arrivals**, plus breathing, blinking, little escaping bubbles and click greetings with a wave and hearts.
-- **Accessible** — native button around the canvas, visible focus, label and live caption in English or Portuguese, and respect for the system “reduce motion” preference.
+- **Accessible** — native button around the canvas, visible focus, label and live caption in the chosen language (Portuguese or English), and respect for the system “reduce motion” preference.
 
 Everything is painted on a 448 × 60 logical-pixel canvas with nearest-neighbour scaling: no external runtime images, no runtime dependencies.
 
 ## Using him
 
 1. **Click Blupy** for a hello (wave, hearts and a wink).
-2. **Right-click him** — or use the settings button at the top-left of his strip — to open **Blupy's wardrobe**.
+2. **Right-click him** — or use the gear button at the top-left of his strip (just above him in overlay mode) — to open **Blupy's wardrobe**. The **“–”** button next to it minimizes him; click the **“Show Blupy”** pill to bring him back.
 3. Browse **Outfits**, **Accessories**, **Animations** and **Settings**. Choices save immediately in this computer's browser storage and survive reloads and new sessions.
 4. Close with **X**, `Esc` or a click outside.
 
@@ -71,7 +73,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.0.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.0.0/dsh-blupy-1.0.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.1.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.0/dsh-blupy-1.1.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 
@@ -130,7 +132,7 @@ node --test tests/*.test.mjs      # 16 tests: Host, privacy, long-poll, renderin
 
 ## Publishing and contributing
 
-The repository is laid out for GitHub and for the DSH Plugin Market catalogue (dsh-market / DSH Discover). See [docs/PUBLISHING.md](docs/PUBLISHING.md) (Portuguese) for the catalogue entry and release tarball. Issues and PRs are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+The repository is laid out for GitHub and for the DSH Plugin Market catalogue (dsh-market / DSH Discover). See [docs/PUBLISHING.md](docs/PUBLISHING.md) (Portuguese) for the catalogue entry and release tarball. Issues and PRs are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) for how to open a PR with a **new feature** and [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) for **adding or fixing a language**.
 
 ## License and credits
 

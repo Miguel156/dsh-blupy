@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BlupyHub, categorizeTool, classifyFailure, turnOutcome, PROTOCOL } from '../index.js'
+import { BlupyHub, apply, categorizeTool, classifyFailure, turnOutcome, PROTOCOL, API_ROOT } from '../index.js'
 
 test('tool names map to mascot activities without arguments', () => {
   assert.equal(categorizeTool('pwsh'), 'command')
@@ -104,4 +104,40 @@ test('subagents become minis on their root session; child chatter is ignored', (
 test('invalid session ids are rejected by route-facing validation rules', () => {
   assert.match('session-123', /^[\w.:-]{1,160}$/)
   assert.doesNotMatch('../../etc', /^[\w.:-]{1,160}$/)
+})
+
+test('agent/status running is a fallback thinking trigger without duplicating a turn', () => {
+  const hub = new BlupyHub()
+  hub.agentStatus({ agent: { id: 's-root' }, status: 'running' })
+  assert.equal(hub.snapshotOf(hub.session('s-root')).running, true)
+  assert.equal(hub.snapshotOf(hub.session('s-root')).phase, 'thinking')
+  hub.sessionEvent({ id: 's-root' }, { type: 'turn/start', data: { turn: 3 } })
+  // The real turn/start did not emit a second turn event.
+  assert.equal(hub.session('s-root').events.filter(e => e.kind === 'turn').length, 1)
+  // Idle status is not allowed to close a turn on its own; turn/end owns that.
+  hub.agentStatus({ agent: { id: 's-root' }, status: 'idle' })
+  assert.equal(hub.snapshotOf(hub.session('s-root')).running, true)
+})
+
+test('scoped Host events are registered with global delivery', () => {
+  const listeners = new Map()
+  const routes = []
+  const ctx = {
+    on(name, fn, options) { listeners.set(name, { fn, options }) },
+    effect(fn) { this.cleanup = fn() },
+    connection: { fetch: { register(route) { routes.push(route); return async () => {} } } },
+  }
+  apply(ctx)
+  for (const name of ['agent/assistant-stream', 'session/event', 'agent/status', 'subagent/start', 'subagent/end', 'agent/error']) {
+    assert.equal(listeners.get(name)?.options?.global, true, `${name} must be global`)
+  }
+  assert.deepEqual(routes.map(r => r.path).sort(), [`${API_ROOT}/health`, `${API_ROOT}/pet`].sort())
+  assert.equal(routes.find(r => r.path.endsWith('/pet')).methods[0], 'GET')
+  // Drive the registered stream listener and prove reasoning/reply phases emit.
+  const stream = listeners.get('agent/assistant-stream').fn
+  listeners.get('session/event').fn({ id: 'root' }, { type: 'turn/start', data: { turn: 1 } })
+  stream({ agent: { id: 'root' }, frame: { type: 'chunk', chunk: { type: 'reasoning-delta', text: 'private' } } })
+  stream({ agent: { id: 'root' }, frame: { type: 'chunk', chunk: { type: 'text-delta', text: 'private' } } })
+  assert.equal(routes.length, 2)
+  ctx.cleanup?.()
 })

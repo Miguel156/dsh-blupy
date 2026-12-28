@@ -127,6 +127,10 @@ const DEFAULT_SETTINGS = {
   hat: 'none',
   face: 'none',
   body: 'none',
+  placement: 'below',
+  overlayAlign: 'right',
+  language: 'auto',
+  minimized: false,
   size: 'md',
   maxMinis: 5,
   idleRate: 'normal',
@@ -138,6 +142,11 @@ const DEFAULT_SETTINGS = {
 
 const SIZE_PX = { sm: 760, md: 980, lg: 1120 }
 const IDLE_EVERY = { frequent: 25_000, normal: 60_000, rare: 150_000 }
+// Languages the user can force in Settings → Language. To add a new one:
+// add its full dictionary to MESSAGES (i18n.js), add its code here, add its
+// `language.<id>` label keys, and add locale/<id>.json for the plugin manager.
+// See docs/TRANSLATIONS.md.
+const SELECTABLE_LANGUAGES = ['pt', 'en']
 
 const CATEGORY_PRIORITY = ['command', 'edit', 'reply', 'reasoning', 'web', 'computer', 'mail', 'plan', 'read', 'schedule', 'agent', 'wait', 'tool', 'thinking']
 const TOOL_CATS = ['command', 'edit', 'read', 'web', 'computer', 'mail', 'schedule', 'plan', 'agent', 'wait', 'tool', 'present']
@@ -1107,6 +1116,10 @@ function normalizeSettings(raw) {
   if (!BODY_LIST.includes(s.body) && s.body !== 'none') s.body = 'none'
   if (!SIZE_PX[s.size]) s.size = 'md'
   if (!IDLE_EVERY[s.idleRate]) s.idleRate = 'normal'
+  if (!['below', 'above'].includes(s.placement)) s.placement = 'below'
+  if (!['left', 'center', 'right'].includes(s.overlayAlign)) s.overlayAlign = 'right'
+  if (s.language !== 'auto' && !SELECTABLE_LANGUAGES.includes(s.language)) s.language = 'auto'
+  s.minimized = s.minimized === true
   s.maxMinis = Math.max(0, Math.min(5, Number.isFinite(Number(s.maxMinis)) ? Number(s.maxMinis) : 5))
   s.napMinutes = [0, 2, 5, 10].includes(Number(s.napMinutes)) ? Number(s.napMinutes) : 5
   s.motion = ['auto', 'always', 'reduced'].includes(s.motion) ? s.motion : 'auto'
@@ -1768,17 +1781,59 @@ function drawWork(engine, g, now, pal, kind) {
   const a = { pal, hat: settings.hat, face: settings.face, body: settings.body }
   switch (kind) {
     case 'thinking': {
-      const y = BASE_Y + Math.sin(now * 0.005) * 1.3
-      paintBlupy(g, 212, y, MAIN_R, { ...a, eye: 'normal', mouth: 'flat', armL: 'rest', armR: 'head', lookX: 0.7, lookY: -0.9, phase })
-      drawThoughtBubble(g, 232, 28, MAIN_R, (now % 3400) / 1000, 3, C.cloud)
+      // An unmistakable "I am thinking" beat: bobbing weight shifts, a
+      // tapping flipper under the chin and a pulsing thought cloud with
+      // orbiting ideas. All motion is driven by `now`, so it never stalls.
+      const beat = now * 0.006
+      const bob = Math.abs(Math.sin(beat * 1.7)) * 2.4
+      const tilt = Math.sin(beat * 0.85) * 2.2
+      const x = 214 + tilt
+      const y = BASE_Y - bob + Math.sin(beat * 0.7) * 0.7
+      paintBlupy(g, x, y, MAIN_R, {
+        ...a, eye: 'normal', mouth: 'flat',
+        armL: 'rest', armR: Math.sin(beat * 3.2) > 0 ? 'head' : 'mid',
+        lookX: 0.7, lookY: -0.9, phase: phase + beat * 0.5,
+      })
+      const thinkT = (now % 3600) / 1000
+      drawThoughtBubble(g, x + 20, y - 26, MAIN_R, thinkT, 3 + (Math.floor(now / 600) % 2 === 0 ? 1 : 0), C.cloud)
+      // Three idea sparks orbit the cloud; a small gear keeps turning nearby.
+      for (let i = 0; i < 3; i++) {
+        const ang = now * 0.0034 + i * (Math.PI * 2 / 3)
+        const sx = 270 + Math.cos(ang) * 21
+        const sy = 21 + Math.sin(ang) * 8
+        const pulse = 0.55 + 0.45 * Math.abs(Math.sin(now * 0.006 + i * 1.3))
+        const col = i === 0 ? C.gold : i === 1 ? C.aqua : C.pink
+        drawSpark(g, sx, sy, pulse > 0.78 ? 2 : 1, col, pulse)
+        if (pulse > 0.72) drawSpark(g, sx, sy, 0, C.white, 1)
+      }
+      drawGear(g, 246 + Math.sin(now * 0.0021) * 1.5, 42, phase * 2.4, C.aqua)
+      // tiny thought bubbles drifting up from his blowhole
+      for (let i = 0; i < 2; i++) {
+        const k = ((now % 2600) / 2600 + i * 0.46) % 1
+        drawBubble(g, x + 1 + Math.sin(k * 7 + i) * 5, y - 36 - k * 12, 1.3 + k * 1.2, (1 - k) * 0.7)
+      }
       break
     }
     case 'reasoning': {
       const x = 192
-      drawThoughtBubble(g, x + 28, 26, MAIN_R, (now % 4200) / 1100, 4, C.cloud)
+      const thinkBeat = now * 0.007
+      drawThoughtBubble(g, x + 28, 25 + Math.sin(thinkBeat * 0.6) * 1.2, MAIN_R, (now % 4200) / 1050, 4, C.cloud)
       drawCodePage(g, x + 96, 14, phase, false)
+      // scrolling "reading" highlight on the code page
+      const scan = (now * 0.018) % 24
+      g.rect(x + 73, 14 + scan, 28, 1, 'rgba(255,227,110,0.72)')
       drawTinyLaptop(g, x, 52, 1, '#3f5990', C.aqua)
-      paintBlupy(g, x, BASE_Y + Math.sin(now * 0.004) * 0.8, MAIN_R, { ...a, eye: 'focus', mouth: 'flat', armL: 'mid', armR: 'mid', lookX: 0.6, lookY: -0.7, phase })
+      const typeBeat = Math.sin(thinkBeat * 2.6) > 0
+      paintBlupy(g, x, BASE_Y + Math.sin(now * 0.004) * 1.3 - Math.abs(Math.sin(thinkBeat * 0.5)) * 1.3, MAIN_R, {
+        ...a, eye: 'focus', mouth: 'flat',
+        armL: typeBeat ? 'mid' : 'up', armR: typeBeat ? 'up' : 'mid',
+        lookX: 0.6, lookY: -0.7, phase: phase * 1.4,
+      })
+      for (let i = 0; i < 3; i++) {
+        const ang = now * 0.0038 + i * (Math.PI * 2 / 3)
+        drawSpark(g, 271 + Math.cos(ang) * 17, 20 + Math.sin(ang) * 7, i === 0 ? 1 : 0, i % 2 ? C.aqua : C.gold, 0.6 + 0.4 * Math.sin(now * 0.007 + i))
+      }
+      drawGear(g, x + 128 + Math.sin(now * 0.0024) * 1.5, 42, phase * 2.8, C.sky)
       break
     }
     case 'reply': {
@@ -2295,7 +2350,22 @@ const PT = {
   'outfitsHelp': '23 figurinos prontos. Escolha um para mudar paleta e acessórios de uma vez.',
   'mixHelp': 'Monte seu próprio visual. Qualquer mudança aqui vira um figurino personalizado.',
   'animsHelp': 'Escolha o que ele pode fazer. Toque em “Experimentar” para ver uma brincadeira agora.',
-  'settingsHelp': 'Tamanho, companhia, ritmo e movimento.',
+  'settingsHelp': 'Idioma, posição, tamanho, companhia, ritmo e movimento.',
+  'language': 'Idioma do Blupy',
+  'language.help': 'Escolha em que idioma o Blupy fala com você. “Automático” acompanha o idioma do DSH.',
+  'language.auto': 'Automático (DSH)',
+  'language.pt': 'Português',
+  'language.en': 'English',
+  'position': 'Posição',
+  'position.help': '“Abaixo” ocupa uma faixinha sob a caixa de mensagem. “Sobre a conversa” flutua acima do compositor, sobre o texto, sem reservar espaço na interface.',
+  'position.below': 'Abaixo do compositor',
+  'position.above': 'Sobre a conversa',
+  'overlayAlign': 'Alinhamento na sobreposição',
+  'align.left': 'Esquerda',
+  'align.center': 'Centro',
+  'align.right': 'Direita',
+  'minimize': 'Minimizar Blupy',
+  'restore': 'Mostrar Blupy',
   'section.palette': 'Paleta', 'section.hat': 'Chapéu', 'section.face': 'No rosto', 'section.body': 'No corpo',
   'section.actions': 'Enquanto trabalha', 'section.idles': 'Nas horas vagas',
   'none': 'Nenhum', 'try': 'Experimentar', 'custom': 'Personalizado', 'current': 'Em uso',
@@ -2366,7 +2436,22 @@ const EN_OVERRIDE = {
   'outfitsHelp': '23 ready-made outfits. Pick one to change palette and accessories in one go.',
   'mixHelp': 'Make your own look. Any change here becomes a custom outfit.',
   'animsHelp': 'Choose what he may do. Press “Try it” to watch a little break right now.',
-  'settingsHelp': 'Size, company, pace and motion.',
+  'settingsHelp': 'Language, position, size, company, pace and motion.',
+  'language': 'Blupy’s language',
+  'language.help': 'Choose which language Blupy speaks to you. “Automatic” follows the DSH language.',
+  'language.auto': 'Automatic (DSH)',
+  'language.pt': 'Português',
+  'language.en': 'English',
+  'position': 'Position',
+  'position.help': '“Below” takes a small strip under the message box. “Over the chat” floats above the composer, on top of the transcript, without reserving interface space.',
+  'position.below': 'Below the composer',
+  'position.above': 'Over the chat',
+  'overlayAlign': 'Overlay alignment',
+  'align.left': 'Left',
+  'align.center': 'Center',
+  'align.right': 'Right',
+  'minimize': 'Minimize Blupy',
+  'restore': 'Show Blupy',
   'section.palette': 'Palette', 'section.hat': 'Hat', 'section.face': 'On the face', 'section.body': 'On the body',
   'section.actions': 'While working', 'section.idles': 'In his free time',
   'none': 'None', 'try': 'Try it', 'custom': 'Custom', 'current': 'In use',
@@ -2397,6 +2482,20 @@ const EN_OVERRIDE = {
   'status.work.wait': 'waiting for your answer', 'status.work.present': 'getting a delivery ready', 'status.work.tool': 'using a tool',
   'status.work.idle': 'relaxing around here',
   'palette.midnight': 'Midnight', 'palette.violet': 'Violet', 'palette.gelo': 'Ice', 'palette.esmeralda': 'Emerald',
+  'palette.cobalt': 'Cobalt',
+  'preset.cobalto': 'Cobalt', 'preset.marinheira': 'Sailor', 'preset.capita': 'Captain', 'preset.mergulhadora': 'Diver',
+  'preset.estudiosa': 'Scholar', 'preset.maga': 'Tide Mage', 'preset.noturna': 'Night', 'preset.astronauta': 'Astronaut',
+  'preset.rainha': 'Sea Queen', 'preset.chef': 'Abyss Chef', 'preset.pirata': 'Pirate', 'preset.anjinha': 'Little Angel',
+  'preset.programadora': 'Programmer', 'preset.artista': 'Artist', 'preset.festeira': 'Partygoer', 'preset.jardineira': 'Gardener',
+  'preset.praiana': 'Beachgoer', 'preset.inventora': 'Inventor', 'preset.estilosa': 'Stylish', 'preset.sonhadora': 'Dreamer',
+  'preset.aventureira': 'Adventurer', 'preset.carnaval': 'Carnival',
+  'hat.sailor': 'Sailor cap', 'hat.captain': 'Captain’s hat', 'hat.wizard': 'Wizard hat', 'hat.crown': 'Crown', 'hat.flower': 'Flowers',
+  'hat.chef': 'Chef hat', 'hat.graduation': 'Graduation cap', 'hat.beret': 'Beret', 'hat.halo': 'Halo',
+  'face.glasses': 'Glasses',
+  'anim.thinking': 'Thinking about your message', 'anim.reasoning': 'Reasoning calmly', 'anim.reply': 'Typing the reply',
+  'anim.command': 'Running commands', 'anim.edit': 'Editing code', 'anim.read': 'Reading and searching', 'anim.web': 'Browsing the web',
+  'anim.computer': 'Driving the computer', 'anim.plan': 'Drawing a plan', 'anim.agent': 'Guiding the mini helpers',
+  'anim.wait': 'Waiting for you', 'anim.tool': 'Using a tool', 'anim.done': 'Celebrating the finish', 'anim.error': 'Asking for help when something fails',
   'hat.nightcap': 'Nightcap', 'hat.space': 'Space helmet', 'hat.party': 'Party hat', 'hat.headphones': 'Headphones', 'hat.bow': 'Bow',
   'face.goggles': 'Diving goggles', 'face.sunglasses': 'Sunglasses', 'face.eyepatch': 'Eye patch', 'face.monocle': 'Monocle', 'face.visor': 'Visor',
   'body.scarf': 'Scarf', 'body.bowtie': 'Bow tie', 'body.mochila': 'Backpack', 'body.wings': 'Little wings', 'body.star': 'Little star',
@@ -2427,9 +2526,27 @@ const CSS = `
 .bd-pet-canvas{display:block;width:100%;margin:0;padding:0;border:0;border-radius:26px;background:transparent;cursor:pointer;line-height:0;outline:none;-webkit-tap-highlight-color:transparent}
 .bd-pet-canvas canvas{display:block;width:100%;height:auto;aspect-ratio:448/60;image-rendering:pixelated;image-rendering:crisp-edges}
 .bd-pet-canvas:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:-4px}
-.bd-gear{position:absolute;left:8px;top:8px;z-index:3;display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--dsw-alias-border-l1,#3a4258);border-radius:999px;background:var(--dsw-alias-bg-layer-2,#1d2230);color:var(--dsw-alias-label-secondary,#a5b0c7);cursor:pointer;opacity:.6;transition:opacity .15s,border-color .15s,color .15s,transform .15s}
-.bd-gear:hover,.bd-gear:focus-visible{opacity:1;color:var(--dsw-alias-label-primary,#edf2ff);border-color:var(--dsw-alias-border-l2,#5a6684);transform:translateY(-1px);outline:none}
-.bd-gear:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:2px}
+.bd-controls{position:absolute;left:8px;top:8px;z-index:4;display:flex;gap:5px;pointer-events:auto}
+.bd-ctl{display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid var(--dsw-alias-border-l1,#3a4258);border-radius:999px;background:var(--dsw-alias-bg-layer-2,#1d2230);color:var(--dsw-alias-label-secondary,#a5b0c7);cursor:pointer;opacity:.64;transition:opacity .15s,border-color .15s,color .15s,transform .15s}
+.bd-ctl:hover,.bd-ctl:focus-visible{opacity:1;color:var(--dsw-alias-label-primary,#edf2ff);border-color:var(--dsw-alias-border-l2,#5a6684);transform:translateY(-1px);outline:none}
+.bd-ctl:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:2px}
+.bd-overlay-anchor{width:100%;height:0;pointer-events:none}
+.bd-floating{position:fixed;z-index:20;display:flex;align-items:flex-end;pointer-events:none;font-family:inherit;color:var(--dsw-alias-label-primary,#e8edf7)}
+.bd-floating .bd-stage{width:100%;padding:0;background:transparent}
+.bd-floating .bd-stage-inner{pointer-events:none}
+.bd-stage-overlay{width:100%;padding:0}
+.bd-stage-overlay .bd-stage-inner{width:100%;max-width:none}
+.bd-stage-overlay .bd-stage-inner::before{display:none}
+.bd-stage-overlay .bd-controls{left:50%;top:1px;bottom:auto;transform:translateX(-50%)}
+.bd-stage-overlay .bd-live-offline{left:calc(46% - 74px);bottom:5%}
+.bd-pet-passive{pointer-events:none;cursor:default}
+.bd-overlay-hit{position:absolute;left:46%;bottom:5%;width:220px;height:84%;transform:translateX(-50%);z-index:2;padding:0;border:0;border-radius:26px;background:transparent;cursor:pointer;pointer-events:auto}
+.bd-overlay-hit:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:-4px}
+.bd-restore-wrap{display:flex;justify-content:center;width:100%;padding:2px 0 5px}
+.bd-restore{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border:1px solid var(--dsw-alias-border-l1,#3a4258);border-radius:999px;background:var(--dsw-alias-bg-layer-2,#1d2230);color:var(--dsw-alias-label-secondary,#a5b0c7);font:inherit;font-size:11px;font-weight:600;line-height:1;cursor:pointer;opacity:.92;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.24);transition:opacity .15s,border-color .15s,color .15s}
+.bd-restore:hover,.bd-restore:focus-visible{opacity:1;color:var(--dsw-alias-label-primary,#edf2ff);border-color:var(--dsw-alias-border-l2,#5a6684);outline:none}
+.bd-restore:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:2px}
+.bd-restore-badge{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#4d6bfe,#2b46c9);color:#fff;font-size:10px;font-weight:800}
 .bd-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .bd-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,22,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:inherit;color:var(--dsw-alias-label-primary,#e8edf7);pointer-events:auto;box-sizing:border-box}
 .bd-overlay *,.bd-overlay *::before,.bd-overlay *::after{box-sizing:border-box}
@@ -2502,8 +2619,8 @@ const CSS = `
   .bd-grid-presets{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 }
 @media (prefers-reduced-motion:reduce){
-  .bd-preset,.bd-chip,.bd-gear,.bd-pet-canvas{transition:none}
-  .bd-preset:hover{transform:none}.bd-gear:hover{transform:none}
+  .bd-preset,.bd-chip,.bd-ctl,.bd-restore,.bd-pet-canvas{transition:none}
+  .bd-preset:hover,.bd-ctl:hover{transform:none}
 }
 `
 
@@ -2513,7 +2630,25 @@ const CSS = `
 let pluginCtx = null
 let tBound = null
 
+function forcedLanguage() {
+  const pref = wardrobeStore.settings.language
+  return pref !== 'auto' && SELECTABLE_LANGUAGES.includes(pref) ? pref : null
+}
+
+function mascotLanguage() {
+  const forced = forcedLanguage()
+  if (forced) return forced
+  try {
+    const id = String(pluginCtx?.locale?.getLocale?.()?.id ?? '')
+    if (/^pt/i.test(id)) return 'pt'
+    if (/^en/i.test(id)) return 'en'
+  } catch {}
+  return 'pt'
+}
+
 function tr(key) {
+  const forced = forcedLanguage()
+  if (forced) return MESSAGES[forced][key] ?? MESSAGES.en[key] ?? MESSAGES.pt[key] ?? key
   if (tBound) {
     try {
       const v = tBound(key)
@@ -2556,9 +2691,12 @@ const wardrobeStore = {
   settings: loadSettings(),
   open: false,
   engine: null,
+  anchor: null,
+  sessionId: null,
+  version: 0,
   listeners: new Set(),
   subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn) },
-  emit() { for (const fn of [...this.listeners]) { try { fn() } catch {} } },
+  emit() { this.version += 1; for (const fn of [...this.listeners]) { try { fn() } catch {} } },
   update(patch) {
     this.settings = normalizeSettings({ ...this.settings, ...patch })
     saveSettings(this.settings)
@@ -2574,14 +2712,33 @@ const wardrobeStore = {
     this.settings = normalizeSettings(null)
     this.emit()
   },
-  openFor(sessionId) { this.open = true; this.emit() },
+  setAnchor(rect) {
+    const prev = this.anchor
+    if (!rect) {
+      if (prev !== null) { this.anchor = null; this.emit() }
+      return
+    }
+    if (prev && ['left', 'top', 'width', 'height', 'viewportW', 'viewportH'].every(k => Math.abs(prev[k] - rect[k]) < 0.4)) return
+    this.anchor = rect
+    this.emit()
+  },
+  setSessionId(sessionId) {
+    if (this.sessionId !== sessionId) { this.sessionId = sessionId; this.emit() }
+  },
+  openFor(sessionId) { if (sessionId) this.sessionId = sessionId; this.open = true; this.emit() },
   close() { if (this.open) { this.open = false; this.emit() } },
   playIdle(id) { try { this.engine?.playIdle(id, true) } catch {} },
 }
 
 function useWardrobe() {
-  const [, force] = React.useReducer(x => x + 1, 0)
-  React.useEffect(() => wardrobeStore.subscribe(force), [])
+  // useSyncExternalStore closes the race where the overlay anchor is measured
+  // before a sibling subscriber's effect runs on a fresh page load. With that
+  // race, opening directly in "over the chat" mode could leave the stage
+  // unmounted until another settings change forced a re-render.
+  React.useSyncExternalStore(
+    React.useCallback(cb => wardrobeStore.subscribe(cb), []),
+    React.useCallback(() => wardrobeStore.version, []),
+  )
   return wardrobeStore
 }
 
@@ -2618,7 +2775,7 @@ function WhaleThumb(props) {
   return h('canvas', { ref, width: 72, height: 78, 'aria-hidden': true })
 }
 
-function BlupyStage({ sessionId }) {
+function BlupyStage({ sessionId, variant = 'dock' }) {
   useWardrobe()
   useLocaleTick()
   const hour = useHour()
@@ -2720,26 +2877,131 @@ function BlupyStage({ sessionId }) {
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) { event.preventDefault(); openWardrobe(event) }
   }
 
+  const lan = forcedLanguage() || undefined
+  const canvas = h('canvas', { ref: canvasRef, width: W, height: H, 'aria-hidden': true })
+  const controls = h('div', { className: 'bd-controls' },
+    h('button', { type: 'button', className: 'bd-ctl bd-gear', onClick: openWardrobe, 'aria-label': tr('gear'), title: tr('gear') },
+      h('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' },
+        h('path', { d: 'M4 7h8M17 7h3M4 12h3M12 12h8M4 17h9M18 17h2' }),
+        h('circle', { cx: 14.5, cy: 7, r: 2.3 }),
+        h('circle', { cx: 9.5, cy: 12, r: 2.3 }),
+        h('circle', { cx: 15.5, cy: 17, r: 2.3 }),
+      )),
+    h('button', {
+      type: 'button', className: 'bd-ctl bd-minimize', title: tr('minimize'), 'aria-label': tr('minimize'),
+      onClick: (event) => { event.stopPropagation(); wardrobeStore.update({ minimized: true }) },
+    }, h('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' }, h('path', { d: 'M5 12h14' }))),
+  )
   return h(React.Fragment, null,
     h('style', null, CSS),
-    h('div', { className: 'bd-stage' },
-      h('div', { className: 'bd-stage-inner', style: { '--bd-w': `${SIZE_PX[settings.size]}px` } },
-        h('button', {
-          type: 'button', className: 'bd-pet-canvas', onClick, onContextMenu: openWardrobe, onKeyDown,
-          'aria-label': ariaLabel, title: tr('aria.hint'),
-        }, h('canvas', { ref: canvasRef, width: W, height: H, 'aria-hidden': true })),
-        h('button', { type: 'button', className: 'bd-gear', onClick: openWardrobe, 'aria-label': tr('gear'), title: tr('gear') },
-          h('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' },
-            h('path', { d: 'M4 7h8M17 7h3M4 12h3M12 12h8M4 17h9M18 17h2' }),
-            h('circle', { cx: 14.5, cy: 7, r: 2.3 }),
-            h('circle', { cx: 9.5, cy: 12, r: 2.3 }),
-            h('circle', { cx: 15.5, cy: 17, r: 2.3 }),
-          )),
+    h('div', { className: `bd-stage${variant === 'overlay' ? ' bd-stage-overlay' : ''}` },
+      h('div', { className: 'bd-stage-inner', lang: lan, style: { '--bd-w': `${SIZE_PX[settings.size]}px` } },
+        variant === 'overlay'
+          ? h(React.Fragment, null,
+              h('div', { className: 'bd-pet-canvas bd-pet-passive', 'aria-hidden': true }, canvas),
+              h('button', { type: 'button', className: 'bd-overlay-hit', onClick, onContextMenu: openWardrobe, onKeyDown, 'aria-label': ariaLabel, title: tr('aria.hint') }),
+            )
+          : h('button', {
+              type: 'button', className: 'bd-pet-canvas', onClick, onContextMenu: openWardrobe, onKeyDown,
+              'aria-label': ariaLabel, title: tr('aria.hint'),
+            }, canvas),
+        controls,
         connection === 'retry' ? h('span', { className: 'bd-live-offline', 'aria-hidden': true }, tr('status.offline')) : null,
         h('span', { className: 'bd-sr-only', role: 'status', 'aria-live': 'polite' }, `${tr('aria.pet')}: ${statusText}.`),
       ),
     ),
   )
+}
+
+function BlupyRestoreChip() {
+  // The active stage normally owns the stylesheet. When minimized that stage
+  // unmounts, so the compact restore chip must carry the styles with it;
+  // otherwise the overlay wrapper would be unstyled and jump to the page top.
+  return h(React.Fragment, null,
+    h('style', null, CSS),
+    h('button', {
+      type: 'button', className: 'bd-restore', onClick: () => wardrobeStore.update({ minimized: false }),
+      'aria-label': tr('restore'), title: tr('restore'),
+    },
+      h('span', { className: 'bd-restore-badge', 'aria-hidden': true }, 'B'),
+      h('span', null, tr('restore')),
+    ),
+  )
+}
+
+function BlupyDockSeat({ sessionId }) {
+  useWardrobe()
+  useLocaleTick()
+  const settings = wardrobeStore.settings
+  React.useEffect(() => { wardrobeStore.setSessionId(sessionId) }, [sessionId])
+  if (settings.placement !== 'below') return null
+  if (settings.minimized) return h('div', { className: 'bd-restore-wrap' }, h(BlupyRestoreChip))
+  return h(BlupyStage, { sessionId, variant: 'dock' })
+}
+
+function BlupyOverlayAnchor({ sessionId }) {
+  const store = useWardrobe()
+  const placement = store.settings.placement
+  const anchorRef = React.useRef(null)
+  React.useEffect(() => { if (sessionId) wardrobeStore.setSessionId(sessionId) }, [sessionId])
+  React.useEffect(() => {
+    if (placement !== 'above') return undefined
+    const el = anchorRef.current
+    if (!el || typeof window === 'undefined') return undefined
+    let lastKey = ''
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      const rect = { left: r.left, top: r.top, width: r.width, height: r.height, viewportW: window.innerWidth, viewportH: window.innerHeight }
+      const key = [rect.left, rect.top, rect.width, rect.height, rect.viewportW, rect.viewportH].map(n => n.toFixed(1)).join('|')
+      if (key === lastKey) return
+      lastKey = key
+      wardrobeStore.setAnchor(rect)
+    }
+    measure()
+    const raf = requestAnimationFrame(measure)
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    observer?.observe(el.parentElement || el)
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', measure, true)
+    const interval = setInterval(measure, 600)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearInterval(interval)
+      observer?.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure, true)
+      wardrobeStore.setAnchor(null)
+    }
+  }, [placement])
+  if (placement !== 'above') return null
+  return h('div', { ref: anchorRef, className: 'bd-overlay-anchor', 'aria-hidden': true })
+}
+
+function BlupyFloatingSeat() {
+  const store = useWardrobe()
+  useLocaleTick()
+  const settings = store.settings
+  const anchor = store.anchor
+  const sessionId = store.sessionId
+  if (settings.placement !== 'above' || !anchor || !sessionId) return null
+  const vw = anchor.viewportW || window.innerWidth
+  const vh = anchor.viewportH || window.innerHeight
+  const available = Math.max(320, anchor.width - 12)
+  const width = Math.max(320, Math.min(SIZE_PX[settings.size], available, vw - 16))
+  let left = anchor.left + 10
+  if (settings.overlayAlign === 'right') left = anchor.left + anchor.width - width - 10
+  else if (settings.overlayAlign === 'center') left = anchor.left + (anchor.width - width) / 2
+  left = Math.max(8, Math.min(vw - width - 8, left))
+  const bottom = Math.max(8, vh - anchor.top + 4)
+  const justify = settings.overlayAlign === 'right' ? 'flex-end' : settings.overlayAlign === 'center' ? 'center' : 'flex-start'
+  return h('div', {
+    className: 'bd-floating', lang: forcedLanguage() || undefined,
+    style: { left: `${left}px`, bottom: `${bottom}px`, width: `${width}px`, justifyContent: justify },
+  }, settings.minimized ? h(BlupyRestoreChip) : h(BlupyStage, { sessionId, variant: 'overlay' }))
+}
+
+function BlupyOverlayLayer() {
+  return h(React.Fragment, null, h(BlupyFloatingSeat), h(WardrobeOverlay))
 }
 
 function SettingField({ title, help, children }) {
@@ -2864,6 +3126,14 @@ function WardrobeOverlay() {
     const miniLabel = settings.maxMinis === 0 ? tr('minis.zero') : settings.maxMinis === 1 ? tr('minis.one') : `${settings.maxMinis} minis`
     body = h(React.Fragment, null,
       h('p', { className: 'bd-help', style: { marginBottom: 14 } }, tr('settingsHelp')),
+      h(SettingField, { title: tr('language'), help: tr('language.help') },
+        h(Chips, { value: settings.language, options: [{ value: 'auto', label: tr('language.auto') }, ...SELECTABLE_LANGUAGES.map(id => ({ value: id, label: tr(`language.${id}`) }))], onPick: value => wardrobeStore.update({ language: value }) })),
+      h(SettingField, { title: tr('position'), help: tr('position.help') },
+        h(Chips, { value: settings.placement, options: [{ value: 'below', label: tr('position.below') }, { value: 'above', label: tr('position.above') }], onPick: value => wardrobeStore.update({ placement: value }) }),
+        settings.placement === 'above' ? h(React.Fragment, null,
+          h('div', { className: 'bd-section', style: { marginTop: 11, marginBottom: 6 } }, tr('overlayAlign')),
+          h(Chips, { value: settings.overlayAlign, options: [{ value: 'left', label: tr('align.left') }, { value: 'center', label: tr('align.center') }, { value: 'right', label: tr('align.right') }], onPick: value => wardrobeStore.update({ overlayAlign: value }) }),
+        ) : null),
       h(SettingField, { title: tr('size') },
         h(Chips, { value: settings.size, options: [{ value: 'sm', label: tr('size.sm') }, { value: 'md', label: tr('size.md') }, { value: 'lg', label: tr('size.lg') }], onPick: value => wardrobeStore.update({ size: value }) })),
       h(SettingField, { title: tr('minis'), help: tr('minis.help') },
@@ -2889,7 +3159,7 @@ function WardrobeOverlay() {
   }
 
   return h('div', {
-    className: 'bd-overlay', role: 'presentation',
+    className: 'bd-overlay', role: 'presentation', lang: forcedLanguage() || undefined,
     onMouseDown: event => { if (event.target === event.currentTarget) wardrobeStore.close() },
   },
     h('div', { className: 'bd-modal', ref: dialogRef, role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'bd-title', tabIndex: -1 },
@@ -2922,7 +3192,9 @@ function WardrobeOverlay() {
 function apply(ctx) {
   pluginCtx = ctx
   try {
-    const messages = { en: MESSAGES.en, pt: MESSAGES.pt, zh: MESSAGES.en }
+    // `zh` is DSH's required baseline fallback. Any additional language added
+    // to MESSAGES in src/client/i18n.js is registered automatically.
+    const messages = { ...MESSAGES, zh: MESSAGES.zh || MESSAGES.en }
     if (typeof ctx.effect === 'function') ctx.effect(() => ctx.locale.register(NS, messages), 'blupy: traduções')
     else ctx.locale.register(NS, messages)
     tBound = ctx.locale.bind(NS)
@@ -2932,10 +3204,13 @@ function apply(ctx) {
   }
   ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
     name: 'conversation.composer.dock', id: 'blupy', order: 20, label: 'Blupy',
-  }, BlupyStage))
+  }, BlupyDockSeat))
+  ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
+    name: 'conversation.input.dock', id: 'blupy-anchor', order: 20, label: 'Blupy',
+  }, BlupyOverlayAnchor))
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay', id: 'blupy.wardrobe', order: 90, label: 'Blupy wardrobe',
-  }, WardrobeOverlay))
+  }, BlupyOverlayLayer))
 }
     return { inject: ['slots', 'locale'], apply };
   },

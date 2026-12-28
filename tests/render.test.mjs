@@ -8,11 +8,11 @@ import vm from 'node:vm'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const files = ['data.js', 'art.js', 'engine.js', 'scenes-a.js', 'scenes-b.js', 'gags.js', 'i18n.js', 'styles.js']
 const code = files.map(f => readFileSync(resolve(root, 'src/client', f), 'utf8')).join('\n') +
-  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, PALETTES, MESSAGES, statusKeyForTest: null };'
+  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, PALETTES, MESSAGES, normalizeSettings, DEFAULT_SETTINGS };'
 const sandbox = { console, setTimeout, clearTimeout, Math, Date }
 vm.createContext(sandbox)
 vm.runInContext(code, sandbox)
-const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, MESSAGES } = sandbox.__api
+const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, MESSAGES, normalizeSettings, DEFAULT_SETTINGS } = sandbox.__api
 
 function mockCanvas() {
   const calls = { fill: 0, clear: 0 }
@@ -52,8 +52,8 @@ test('every preset picks real palette and accessories', () => {
   }
 })
 
-test('dictionary covers all visible ids in pt and en', () => {
-  for (const lang of ['pt', 'en']) {
+test('every registered dictionary covers all visible ids', () => {
+  for (const lang of Object.keys(MESSAGES)) {
     const d = MESSAGES[lang]
     const keys = []
     for (const p of PRESETS) keys.push(`preset.${p.id}`)
@@ -68,6 +68,34 @@ test('dictionary covers all visible ids in pt and en', () => {
     const missing = keys.filter(k => typeof d[k] !== 'string' || !d[k])
     assert.deepEqual([...new Set(missing)], [], `${lang} missing keys`)
   }
+})
+
+test('new user settings have safe defaults and validation', () => {
+  assert.equal(DEFAULT_SETTINGS.placement, 'below')
+  assert.equal(DEFAULT_SETTINGS.overlayAlign, 'right')
+  assert.equal(DEFAULT_SETTINGS.language, 'auto')
+  assert.equal(DEFAULT_SETTINGS.minimized, false)
+  const picked = normalizeSettings({ placement: 'above', overlayAlign: 'center', language: 'en', minimized: true })
+  assert.equal(picked.placement, 'above')
+  assert.equal(picked.overlayAlign, 'center')
+  assert.equal(picked.language, 'en')
+  assert.equal(picked.minimized, true)
+  const invalid = normalizeSettings({ placement: 'side', overlayAlign: 'diagonal', language: 'xx', minimized: 'yes' })
+  assert.equal(invalid.placement, 'below')
+  assert.equal(invalid.overlayAlign, 'right')
+  assert.equal(invalid.language, 'auto')
+  assert.equal(invalid.minimized, false)
+})
+
+test('English dictionary covers the UI concepts and not just Portuguese fallbacks', () => {
+  for (const key of ['title', 'subtitle', 'tab.settings', 'language', 'language.pt', 'language.en', 'position', 'position.below', 'position.above', 'overlayAlign', 'align.left', 'align.center', 'align.right', 'minimize', 'restore', 'status.work.thinking', 'status.work.reasoning', 'status.work.reply']) {
+    assert.equal(typeof MESSAGES.en[key], 'string', key)
+    assert.ok(MESSAGES.en[key].length > 0, key)
+  }
+  assert.equal(MESSAGES.en['position.above'], 'Over the chat')
+  assert.equal(MESSAGES.en['status.work.thinking'], 'thinking about your message')
+  assert.match(MESSAGES.en['preset.cobalto'], /Cobalt/)
+  assert.match(MESSAGES.en['anim.reply'], /Typing/)
 })
 
 test('renders calm, sleeping and all work animations without throwing', () => {

@@ -14,8 +14,8 @@
 
 | O DSH está… | O que o Blupy encena |
 | --- | --- |
-| pensando na sua mensagem | fica de pé sob uma bolha de pensamento |
-| raciocinando | senta ao laptop, com bolha e código na tela |
+| pensando na sua mensagem | balança o corpo, tamborila a nadadeira e faz a bolha de pensamento pulsar com ideias e engrenagem girando |
+| raciocinando | digita no laptop, balança a cabeça e acompanha o código rolando com destaque e faíscas orbitando |
 | escrevendo a resposta | digita no laptop enquanto uma página vai sendo preenchida |
 | rodando comando (`pwsh`, terminal etc.) | opera um teclado na frente de um terminal |
 | editando arquivos | digita no laptop ao lado de uma página de código; linhas vermelhas e verdes trocam com um lápis |
@@ -38,17 +38,19 @@ O mapeamento é feito **pelo nome da ferramenta e pelo tipo do evento**, nunca p
 - **27 brincadeiras ociosas** — bolhas, espirro, bocejo, alongamento, dancinha, cantarola, peixinho visitante, água-viva, arco-íris no jato, estrela cadente, esconde-esconde, bolha gigante, coceira, pulinhos, pirueta, soluço, hipnose, cochicho, soneca rápida, montinho de bolhas, carinho, aceno e mais. Dá para desligar cada uma e **experimentar qualquer uma na hora** pela aba Animações.
 - **Mini-ajudantes** — cada subagente vira um mini Blupy trabalhando no laptop, até o limite escolhido (padrão 5, de 0 a 5). Se chegarem mais do que o limite, aparece um contador com bolinhas orbitando. Quando um mini termina, ele pula, mostra o visto verde e sai; se falhar, aparece um X vermelho.
 - **Guarda-roupa** — abra com o **botão de engrenagem** ou com o **botão direito** no Blupy. São **23 figurinos prontos**, **8 paletas** (Cobalto, Meia-noite, Aurora, Violeta, Coral, Esmeralda, Solar e Gelo) e **30 acessórios** para misturar: 15 chapéus, 6 itens de rosto e 9 itens de corpo. Escolher um acessório transforma o visual em “Personalizado”.
+- **Idioma do Blupy** — escolha explícita entre **Automático (idioma do DSH)**, **Português** e **English** em Ajustes. A troca vale na hora para o guarda-roupa, botões, rótulos e legenda ao vivo, sem depender do idioma da interface do DSH.
+- **Posição e minimização** — o padrão continua embaixo do compositor. Em Ajustes → Posição, escolha **Sobre a conversa** para o Blupy flutuar **acima da caixa de mensagem, em cima do texto**, sem reservar espaço no layout; dá para alinhar à esquerda, centro ou direita. O botão **“–”** ao lado da engrenagem minimiza o mascote para uma pílula discreta **“Mostrar Blupy”**, que o traz de volta com um clique.
 - **Ajustes** — tamanho (Pequeno/Médio/Grande), quantidade de minis, frequência das brincadeiras, tempo para dormir, movimento (Automático/Sempre/Reduzido) e figurino automático pelo relógio (Cobalto de dia, Noturna das 18h às 6h).
 - **Chegadas com estilo** — quatro maneiras de surgir ao abrir a conversa.
 - **Só para você** — ele muda a carinha, pisca, respira, solta bolhas e responde a cliques com um aceno e corações sempre que a aba está aberta.
-- **Acessível** — canvas com botão nativo, foco visível, rótulo e legenda ao vivo (`aria-live`) em português ou inglês, e respeito à preferência “reduzir movimento” do sistema.
+- **Acessível** — canvas com botão nativo, foco visível, rótulo e legenda ao vivo (`aria-live`) no idioma escolhido (português ou inglês), e respeito à preferência “reduzir movimento” do sistema.
 
 Tudo é desenhado em um canvas de 448 × 60 pixels lógicos com filtro nearest-neighbour: zero imagens externas em tempo de execução, zero dependências de runtime.
 
 ## Como usar
 
 1. **Clique no Blupy** para receber um “oi” (aceno, corações e piscadinha).
-2. **Clique com o botão direito** nele — ou no botão de ajustes no canto superior esquerdo da faixa — para abrir o **Guarda-roupa do Blupy**.
+2. **Clique com o botão direito** nele — ou no botão de engrenagem no canto superior esquerdo da faixa (no modo sobreposição, logo acima dele) — para abrir o **Guarda-roupa do Blupy**. O botão **“–”** ao lado minimiza o mascote; para trazê-lo de volta, clique na pílula **“Mostrar Blupy”**.
 3. Navegue pelas abas **Figurinos**, **Acessórios**, **Animações** e **Ajustes**. Tudo é salvo na hora no armazenamento local do navegador deste computador e sobrevive a recarregamentos e novas sessões.
 4. Para fechar, use o **X**, `Esc` ou clique fora do painel.
 
@@ -74,7 +76,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.0.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.0.0/dsh-blupy-1.0.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.1.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.0/dsh-blupy-1.1.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 
@@ -147,7 +149,7 @@ A arquitetura é em duas metades: o **Host** transforma eventos públicos do DSH
 
 ## Publicação e contribuição
 
-O repositório está organizado para o GitHub e para o catálogo do Plugin Market (dsh-market / DSH Discover). O passo a passo, incluindo o arquivo de entrada em `awesome-dsh-plugin` e a release com tarball, está em [docs/PUBLISHING.md](docs/PUBLISHING.md). Ideias e correções são bem-vindas em issues/PRs; veja [CONTRIBUTING.md](CONTRIBUTING.md).
+O repositório está organizado para o GitHub e para o catálogo do Plugin Market (dsh-market / DSH Discover). O passo a passo, incluindo o arquivo de entrada em `awesome-dsh-plugin` e a release com tarball, está em [docs/PUBLISHING.md](docs/PUBLISHING.md). Ideias e correções são bem-vindas em issues/PRs; veja [CONTRIBUTING.md](CONTRIBUTING.md) para o passo a passo de como abrir uma PR de **nova funcionalidade** e [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md) para adicionar ou corrigir um **idioma**.
 
 ## Licença e créditos
 
