@@ -157,7 +157,7 @@ test('docked layout gives the DSH readings the full row and pins Blupy to the ri
   // The stylesheet makes the dock fill the composer column, lets the stock
   // readings keep natural width (no ellipsis), moves the context meter into
   // that left-hand group and gives the mascot auto margin at order 99.
-  assert.match(CSS, /\[data-composer-dock\]:has\(\.bd-stage,\.bd-restore-wrap\)\{[^}]*width:100%[^}]*align-self:stretch;justify-content:flex-start\}/)
+  assert.match(CSS, /\[data-composer-dock\]:has\(\.bd-stage,\.bd-restore-wrap\)\{[^}]*width:min\(var\(--dsh-composer-card-max-width,100%\),100%\)[^}]*align-self:center;justify-content:flex-start\}/)
   assert.match(CSS, /\[data-composer-dock\] \[data-composer-stat\]\{flex:0 0 auto\}/)
   assert.match(CSS, /\[data-composer-dock\] \.bd-stage\{order:99;flex:0 1 var\(--bd-dock-w,620px\);width:var\(--bd-dock-w,620px\);min-width:0;max-width:100%;margin-left:auto\}/)
   assert.match(CSS, /\[data-composer-dock\] \.bd-restore-wrap\{order:99;[^}]*margin-left:auto/)

@@ -36,7 +36,7 @@ Tools are mapped **by tool name and event type**, never by their contents. Unkno
 - **27 idle tricks** — bubbles, sneeze, yawn, stretch, dance, humming, visiting fish, jellyfish, rainbow spout, shooting star, peekaboo, giant bubble, itchy flipper, hops, twirl, hiccups, mesmerised, whispering, quick nap, bubble pile, head pat, wave and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
 - **Unobstructed previews** — every trick has a **Try it** button. Clicking it closes the wardrobe so you can watch the animation on the real stage; when it finishes, the panel comes back exactly where you left it (same tab, scroll position and focused button).
 - **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). More than the limit adds a counter with orbiting dots. A finished mini hops, shows a green check and leaves; failures show a red X.
-- **Tidy bottom bar** — in the default mode, the DSH readings (turns/steps, speed, tokens, cache hits and context) sit together on the left with no clipped text; Blupy stays on the right within the chat column, with its buttons beside him. When minimized, the “Show Blupy” pill follows the right corner.
+- **Tidy bottom bar** — in the default mode, the DSH readings (turns/steps, speed, tokens, cache hits and context) sit together on the left, flush with the composer card edge and with no clipped text; Blupy stays on the right inside that same card's bounds, with its buttons beside him. When minimized, the “Show Blupy” pill follows the right corner.
 - **Wardrobe** — open with the **gear button** or **right-click** on Blupy. There are **23 ready-made outfits**, **8 palettes** (Cobalt, Midnight, Aurora, Violet, Coral, Emerald, Solar, Ice) and **30 mix-and-match accessories**: 15 hats, 6 face items, 9 body items. Picking any accessory switches the look to “Custom”.
 - **Blupy’s language** — an explicit choice of **Automatic (DSH language)**, **Português** or **English** in Settings. It switches the wardrobe, buttons, labels and live caption right away, regardless of the DSH interface language.
 - **Position and minimize** — the default stays below the composer. Under Settings → Position, choose **Over the chat** to float Blupy **above the message box, on top of the transcript**, without reserving layout space; you can align him left, center or right. On the right, he sits in the free corner above the composer beside the transcript. The **“–”** button next to the gear minimizes him into a small **“Show Blupy”** pill that restores him with one click.
@@ -75,7 +75,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.2.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.2.1/dsh-blupy-1.2.1.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.2.2.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.2.2/dsh-blupy-1.2.2.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 

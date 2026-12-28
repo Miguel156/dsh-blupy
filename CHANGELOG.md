@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 — 2026-12-28
+
+- **Barra inferior alinhada ao cartão do compositor:** o dock do Blupy deixou de ocupar a largura total da coluna e passou a usar exatamente a mesma largura máxima e o mesmo centro do cartão do chat (`--dsh-composer-card-max-width`). Os indicadores nativos (turnos/etapas, velocidade, tokens, acertos no cache e contexto) agora começam na borda esquerda do cartão, e o Blupy fica junto à borda direita desse mesmo cartão, sem sair dos limites da caixa do chat. O estado minimizado (“Mostrar Blupy”) acompanha o alinhamento.
+
 ## 1.2.1 — 2026-12-28
 
 - **Barra inferior reorganizada:** no modo padrão (abaixo do compositor), o espaço do dock agora usa toda a largura da coluna do chat. Os indicadores nativos do DSH — turnos/etapas e desempenho, tokens e acertos no cache — e a porcentagem de contexto ficam todos agrupados à esquerda, com largura natural e sem reticências. O Blupy fica à direita, com o palco redimensionado para caber todas as animações dentro dos limites da coluna do chat, e os botões de engrenagem/minimizar acompanham o mascote. A pílula “Mostrar Blupy” também fica no canto direito quando minimizado.

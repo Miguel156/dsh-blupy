@@ -2584,7 +2584,7 @@ const CSS = `
 .bd-stage{width:100%;display:flex;justify-content:center;padding:2px 0 6px;font-family:inherit;color:var(--dsw-alias-label-primary,#e8edf7)}
 .bd-stage-inner{position:relative;width:min(100%,var(--bd-w,896px));isolation:isolate}
 .bd-stage-inner::before{content:"";position:absolute;inset:12% 9% 4%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--dsw-alias-brand-primary,#4d6bfe) 14%,transparent),transparent 70%);pointer-events:none}
-[data-composer-dock]:has(.bd-stage,.bd-restore-wrap){width:100%;max-width:100%;align-self:stretch;justify-content:flex-start}
+[data-composer-dock]:has(.bd-stage,.bd-restore-wrap){box-sizing:border-box;width:min(var(--dsh-composer-card-max-width,100%),100%);max-width:100%;align-self:center;justify-content:flex-start}
 [data-composer-dock] [data-composer-stat]{flex:0 0 auto}
 [data-composer-dock] .bd-stage{order:99;flex:0 1 var(--bd-dock-w,620px);width:var(--bd-dock-w,620px);min-width:0;max-width:100%;margin-left:auto}
 [data-composer-dock] .bd-restore-wrap{order:99;flex:0 0 auto;width:auto;max-width:100%;margin-left:auto;padding:2px 4px 5px}
