@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Blupy — blue buddy for DSH",
+    "description": "A little pixel-art whale inspired by DeepSeek who sits below your DSH composer and acts out what the agent is doing: thinks, runs commands, edits, reads, browses, writes replies, celebrates, naps, plays 27 idle tricks, follows subagents as mini helpers (with a counter for swarms) and keeps its own wardrobe. Click him to say hi; right-click or use the gear for outfits, accessories, animations and settings. Inspired by busy-clawd, not a copy; original code and artwork. No external network calls and no message or tool contents are read."
+  }
+}

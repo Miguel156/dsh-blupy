@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Blupy — bichinho azul para o DSH",
+    "description": "Uma baleinha em pixel art inspirada na DeepSeek que fica abaixo do compositor do DSH e encena o que o agente está fazendo: pensa, roda comandos, edita, lê, navega, escreve respostas, comemora, tira sonecas, faz 27 brincadeiras ociosas, acompanha subagentes como mini-ajudantes (com contador para enxames) e tem guarda-roupa próprio. Clique para receber um oi; clique com o botão direito ou use a engrenagem para figurinos, acessórios, animações e ajustes. Inspirado no busy-clawd, sem copiá-lo; código e arte originais. Não faz chamadas de rede externas e não lê o conteúdo de mensagens nem de ferramentas."
+  }
+}

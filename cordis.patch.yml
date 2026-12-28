@@ -1,0 +1,4 @@
+- insert:
+    - id: blupy
+      name: dsh-blupy
+      config: {}

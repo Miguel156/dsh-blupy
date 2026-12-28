@@ -1,0 +1,35 @@
+{
+  "name": "dsh-blupy",
+  "version": "1.0.0",
+  "description": "Blupy: uma baleinha azul em pixel art inspirada na DeepSeek para o DeepSeek Harness, com animações que acompanham o trabalho do agente. Inspired by busy-clawd, not a copy.",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "author": "Miguel156",
+  "repository": { "type": "git", "url": "git+https://github.com/Miguel156/dsh-blupy.git" },
+  "homepage": "https://github.com/Miguel156/dsh-blupy#readme",
+  "bugs": { "url": "https://github.com/Miguel156/dsh-blupy/issues" },
+  "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "mascot", "pixel-art", "desktop-pet", "blupy"],
+  "engines": { "dsh": "^0.3.0-rc.3", "node": ">=20" },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "assets", "screenshots.json", "docs", "src", "scripts", "tests", "README.md", "README.en.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md"],
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check index.js && node --check client.js && node scripts/build-client.mjs"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
+  }
+}

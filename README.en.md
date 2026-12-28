@@ -1,0 +1,137 @@
+# Blupy
+
+[Português](README.md) | **English**
+
+<img src="docs/art/blupy-em-acao.png" alt="Blupy, the little blue pixel-art whale, beside a monitor while the agent uses the computer" width="578">
+
+**Blupy is a little blue pixel-art whale buddy for DeepSeek Harness (DSH).** He lives in a strip below the composer and acts out what the agent is doing: thinking, running commands, editing code, reading, browsing, writing replies, celebrating, napping, goofing off while waiting, and following subagents as mini helpers. Inspired by the ideas of [busy-clawd](https://github.com/samyin999/busy-clawd), he is an independent project — **not a copy**. The code and art are original, and the character is neither Clawd nor an Anthropic mark.
+
+> Fan project, not affiliated with or endorsed by DeepSeek or Anthropic. DeepSeek and DeepSeek Harness are their owners' marks. Blupy is an original character; busy-clawd was the conceptual inspiration.
+
+## What he does
+
+| DSH is… | Blupy acts it out |
+| --- | --- |
+| thinking about your message | stands under a thought bubble |
+| reasoning | sits at a laptop with a bubble and code on screen |
+| writing the reply | types while a page fills up |
+| running a command (`pwsh`, terminal tools) | taps a keyboard in front of a terminal |
+| editing files | types beside a code page while red and green lines swap with a pencil |
+| reading or searching | uses a magnifying glass over a page with a moving highlighted line |
+| browsing the web | points at a page that loads and scrolls |
+| using the computer (`cua_run_code`) | holds a mouse and clicks boxes on a monitor |
+| sending a message (`send_message`, `im_send`…) | launches a paper plane |
+| creating or checking a reminder (`schedule_*`) | studies a yellow note and a clock |
+| planning (goals, timeline, tasks) | points at a blueprint as an idea lights up |
+| waiting for you | watches an hourglass and taps his flippers |
+| guiding subagents | checks a clipboard while each mini works on a laptop |
+| finishing | fireworks, confetti and two little hops |
+| failing | scene varies by class: offline, timeout, server, auth, limit or generic error |
+| sitting idle for a few minutes | curls up for a nap with Zzz; click to wake him |
+
+Tools are mapped **by tool name and event type**, never by their contents. Unknown tools (MCP, other plugins) get a generic gear animation.
+
+### More to see and do
+
+- **27 idle tricks** — bubbles, sneeze, yawn, stretch, dance, humming, visiting fish, jellyfish, rainbow spout, shooting star, peekaboo, giant bubble, itchy flipper, hops, twirl, hiccups, mesmerised, whispering, quick nap, bubble pile, head pat, wave and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
+- **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). More than the limit adds a counter with orbiting dots. A finished mini hops, shows a green check and leaves; failures show a red X.
+- **Wardrobe** — open with the **gear button** or **right-click** on Blupy. There are **23 ready-made outfits**, **8 palettes** (Cobalt, Midnight, Aurora, Violet, Coral, Emerald, Solar, Ice) and **30 mix-and-match accessories**: 15 hats, 6 face items, 9 body items. Picking any accessory switches the look to “Custom”.
+- **Settings** — size (Small/Medium/Large), number of minis, idle frequency, nap delay, motion (Automatic/Always/Reduced) and automatic clock outfit (Cobalt by day, Night from 6 pm to 6 am).
+- **Four arrivals**, plus breathing, blinking, little escaping bubbles and click greetings with a wave and hearts.
+- **Accessible** — native button around the canvas, visible focus, label and live caption in English or Portuguese, and respect for the system “reduce motion” preference.
+
+Everything is painted on a 448 × 60 logical-pixel canvas with nearest-neighbour scaling: no external runtime images, no runtime dependencies.
+
+## Using him
+
+1. **Click Blupy** for a hello (wave, hearts and a wink).
+2. **Right-click him** — or use the settings button at the top-left of his strip — to open **Blupy's wardrobe**.
+3. Browse **Outfits**, **Accessories**, **Animations** and **Settings**. Choices save immediately in this computer's browser storage and survive reloads and new sessions.
+4. Close with **X**, `Esc` or a click outside.
+
+<img src="docs/art/guarda-roupa.png" alt="Blupy's wardrobe open in DSH, showing the Outfits tab and 23 options" width="720">
+
+## Installation
+
+### From GitHub
+
+In DSH open **Plugins → Add plugin** and enter:
+
+```text
+github:Miguel156/dsh-blupy
+```
+
+Or from a shell:
+
+```sh
+dsh plugin add github:Miguel156/dsh-blupy
+```
+
+If Blupy does not show up right away, reload the window; if DSH asks for a restart, restart it once.
+
+### From the release tarball
+
+Download [dsh-blupy-1.0.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.0.0/dsh-blupy-1.0.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+
+### From a local clone
+
+```sh
+git clone https://github.com/Miguel156/dsh-blupy.git
+cd dsh-blupy
+node scripts/build-client.mjs     # optional: client.js is already built
+```
+
+Then choose the local folder in **Plugins → Add plugin**. The package has no dependencies and no install scripts.
+
+### Requirements
+
+- **DeepSeek Harness `^0.3.0-rc.3`** on the Web/Desktop profile. Built and verified on DSH `0.3.0-rc.3` Desktop, Windows 11. On Desktop the route uses `ctx.connection.fetch`, which works in both the browser and Electron.
+
+## Privacy and permissions
+
+- **What the Host observes:** only event envelopes — turn start/end, the kind of streamed chunk (reasoning/text, never the text), tool name and visual category, whether a tool ended in error, and subagent lifecycle (opaque ids and status). Errors are reduced to a safe class (`network`, `timeout`, `auth`, `limit`, `server`, `other`).
+- **What never leaves the Host:** prompts, replies, reasoning, arguments, results, file paths, error messages and other sessions' ids.
+- **Network:** no external requests. The Client only performs an authenticated same-origin `fetch` to the plugin's own `/api/dsh-blupy/pet` route on DSH: a long-poll with a 12 s timeout. No analytics, telemetry or remote fonts.
+- **Storage:** wardrobe preferences live in this computer's DSH `localStorage` (key `dsh-blupy.wardrobe.v1`). The Host keeps only an in-memory summary; nothing is written to files or the session log.
+- **Turning it off:** remove the bundle in **Plugins**; Host and Client disappear and DSH is back to normal. Animations can be disabled individually in the wardrobe. The plugin registers no tools, prompts, commands and does not alter the agent.
+
+## Compared with busy-clawd
+
+Blupy exists because we liked the [busy-clawd](https://github.com/samyin999/busy-clawd) idea: a little creature that acts out the agent's work instead of only showing a spinner. Blupy is an **independent recreation for DSH**, with its own character, code and art. No busy-clawd code, images or character names ship here.
+
+| busy-clawd feature | In Blupy |
+| --- | --- |
+| thinks, reads, runs commands, edits, browses, writes, celebrates | yes, each has its own scene |
+| one mini per subagent, up to five | yes, with their own positions, up to five visible |
+| swarm of more than five subagents | yes, a counter and orbiting dots; not the original's detailed swarm screen |
+| says hello when clicked | yes, on Blupy and the minis |
+| 27 things to do while waiting | yes, 27 code-drawn tricks |
+| sleeps after a few quiet minutes | yes, configurable (2, 5 or 10 min, or never) |
+| wardrobe with 23 teams and ~150 items | 23 outfits, 30 accessories and 8 palettes, editable live |
+| arrivals and outfits changing by clock/folder | four arrivals and day/night automatic outfit; not folder-based |
+| ask the agent to create cosmetic/animation files | not yet; personalisation lives in the wardrobe tabs |
+| reminders/loops, paper plane to another agent, mouse/keyboard, offline, out of usage | reminders and planes for matching tools; mouse/keyboard and connection/limit errors when DSH reports them |
+| background commands and monitors | only while the tool call is active; detached work that outlives the reply is not followed |
+| terminal (TUI) pet | **no** — Blupy lives only in the DSH Web/Desktop UI |
+| custom animations and costumes authored by Claude | not supported |
+
+There is also no dedicated conversation-compaction scene: DSH `0.3.0-rc.3` exposes no public start/end event for it to the plugin. “Out of usage” appears only when DSH reports an error of that class. The Host source is the exact list of what is observed.
+
+## Development
+
+No external dependencies; Node 24+ is enough.
+
+```sh
+node scripts/build-client.mjs     # regenerate client.js from src/client/*.js
+node --test tests/*.test.mjs      # 16 tests: Host, privacy, long-poll, rendering and state
+```
+
+`client.js` is one artifact in DSH's `window.__ModuleLoader__` format, concatenated from `src/client/`. Edit the sources and run the build; do not edit `client.js` by hand. Host code is `index.js`; locale metadata is in `locale/`; live-UI screenshots are in `docs/art/`.
+
+## Publishing and contributing
+
+The repository is laid out for GitHub and for the DSH Plugin Market catalogue (dsh-market / DSH Discover). See [docs/PUBLISHING.md](docs/PUBLISHING.md) (Portuguese) for the catalogue entry and release tarball. Issues and PRs are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License and credits
+
+Code under [MIT](LICENSE) © 2026 Miguel. Blupy, the icon and illustrations were created for this project (procedural canvas art and original SVG); screenshots in `docs/art/` come from the real DSH UI. busy-clawd by samyin999 was the conceptual inspiration; Clawd belongs to Anthropic and is not used here. See [docs/ARTWORK.md](docs/ARTWORK.md).

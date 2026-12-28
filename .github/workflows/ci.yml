@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Rebuild client artifact
+        run: node scripts/build-client.mjs
+      - name: Check generated client is committed
+        run: git diff --exit-code -- client.js
+      - name: Syntax checks
+        run: |
+          node --check index.js
+          node --check client.js
+      - name: Unit tests
+        run: node --test tests/*.test.mjs

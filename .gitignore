@@ -1,0 +1,6 @@
+node_modules/
+*.tgz
+release/
+dist-check/
+.DS_Store
+Thumbs.db

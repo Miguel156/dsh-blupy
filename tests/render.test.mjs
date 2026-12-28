@@ -1,0 +1,185 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const files = ['data.js', 'art.js', 'engine.js', 'scenes-a.js', 'scenes-b.js', 'gags.js', 'i18n.js', 'styles.js']
+const code = files.map(f => readFileSync(resolve(root, 'src/client', f), 'utf8')).join('\n') +
+  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, PALETTES, MESSAGES, statusKeyForTest: null };'
+const sandbox = { console, setTimeout, clearTimeout, Math, Date }
+vm.createContext(sandbox)
+vm.runInContext(code, sandbox)
+const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, MESSAGES } = sandbox.__api
+
+function mockCanvas() {
+  const calls = { fill: 0, clear: 0 }
+  const ctx = {
+    fillStyle: '#000',
+    fillRect() { calls.fill++ },
+    clearRect() { calls.clear++ },
+  }
+  const canvas = { width: 448, height: 60, getContext: () => ctx, calls }
+  ctx.canvas = canvas
+  return canvas
+}
+
+function makeEngine(settings = {}, start = 1_000_000) {
+  const now = { value: start }
+  const canvas = mockCanvas()
+  const engine = new BlupyEngine(settings, { canvas, now: () => now.value })
+  return { engine, now, canvas }
+}
+
+test('manifest data: 23 outfits, 30 accessories, 27 idle tricks', () => {
+  assert.equal(PRESETS.length, 23)
+  assert.equal(HAT_LIST.length + FACE_LIST.length + BODY_LIST.length, 30)
+  assert.equal(IDLES.length, 27)
+  assert.equal(PALETTE_LIST.length, 8)
+  assert.equal(WORK_ANIMS.length, 18)
+  assert.equal(new Set(IDLES.map(i => i.id)).size, 27)
+  for (const size of Object.values(SIZE_PX)) assert.ok(size >= 672)
+})
+
+test('every preset picks real palette and accessories', () => {
+  for (const p of PRESETS) {
+    assert.ok(PALETTE_LIST.includes(p.palette), p.id)
+    assert.ok(p.hat === 'none' || HAT_LIST.includes(p.hat), p.id)
+    assert.ok(p.face === 'none' || FACE_LIST.includes(p.face), p.id)
+    assert.ok(p.body === 'none' || BODY_LIST.includes(p.body), p.id)
+  }
+})
+
+test('dictionary covers all visible ids in pt and en', () => {
+  for (const lang of ['pt', 'en']) {
+    const d = MESSAGES[lang]
+    const keys = []
+    for (const p of PRESETS) keys.push(`preset.${p.id}`)
+    for (const id of PALETTE_LIST) keys.push(`palette.${id}`)
+    for (const id of HAT_LIST) keys.push(`hat.${id}`)
+    for (const id of FACE_LIST) keys.push(`face.${id}`)
+    for (const id of BODY_LIST) keys.push(`body.${id}`)
+    for (const [id] of WORK_ANIMS) keys.push(`anim.${id}`)
+    for (const i of IDLES) keys.push(`gag.${i.id}`)
+    for (const k of ['title', 'subtitle', 'gear', 'aria.pet', 'aria.hint', 'tab.outfits', 'tab.mix', 'tab.anims', 'tab.settings', 'status.idle', 'status.sleep', 'status.gag', 'status.done', 'status.greet', 'status.arrive', 'status.stopped', 'status.offline', 'status.error.network', 'status.error.timeout', 'status.error.server', 'status.error.auth', 'status.error.limit', 'status.error.blocked', 'status.error.other']) keys.push(k)
+    for (const c of TOOL_CATS) keys.push(`status.work.${c}`)
+    const missing = keys.filter(k => typeof d[k] !== 'string' || !d[k])
+    assert.deepEqual([...new Set(missing)], [], `${lang} missing keys`)
+  }
+})
+
+test('renders calm, sleeping and all work animations without throwing', () => {
+  let start = 2_000_000
+  for (const settings of [{}, { motion: 'reduced' }, { motion: 'always', palette: 'violet', hat: 'wizard', face: 'glasses', body: 'star', size: 'lg' }]) {
+    const { engine, now, canvas } = makeEngine(settings, start)
+    start += 100_000
+    engine.transient = null
+    engine.render(now.value); engine.render(now.value + 500)
+    assert.ok(canvas.calls.fill > 100)
+    engine.asleep = true; engine.render(now.value + 600)
+    engine.asleep = false
+    for (const cat of [...TOOL_CATS, 'thinking', 'reasoning', 'reply']) {
+      if (cat === 'thinking' || cat === 'reasoning' || cat === 'reply') { engine.running = true; engine.activeTools.clear(); engine.phase = cat }
+      else { engine.running = true; engine.activeTools.set('x', { id: 'x', name: 'x', cat, start: now.value }) }
+      for (const dt of [0, 400, 1000]) engine.render(now.value + dt)
+    }
+    engine.running = false; engine.activeTools.clear()
+  }
+})
+
+test('renders every one-shot and every idle gag at start, middle and end', () => {
+  let clock = 3_000_000
+  for (const variant of [0, 1, 2, 3]) {
+    const { engine, now } = makeEngine({}, clock); clock += 20_000
+    engine.transient = { id: 'arrive', start: now.value, dur: 1900, variant }
+    for (const dt of [30, 500, 1100, 1700]) engine.render(now.value + dt)
+  }
+  for (const tr of [
+    { id: 'done', dur: 2300 }, { id: 'done', dur: 2100, soft: true }, { id: 'greet', dur: 2000, woke: true }, { id: 'stopped', dur: 1600 },
+    { id: 'error', dur: 3300, failure: 'network' }, { id: 'error', dur: 3300, failure: 'timeout' }, { id: 'error', dur: 3300, failure: 'server' },
+    { id: 'error', dur: 3300, failure: 'auth' }, { id: 'error', dur: 3300, failure: 'limit' }, { id: 'error', dur: 3300, failure: 'blocked' }, { id: 'error', dur: 3300, failure: 'other' },
+  ]) {
+    const { engine, now } = makeEngine({}, clock); clock += 20_000
+    engine.transient = { ...tr, start: now.value }
+    for (const p of [0.05, 0.3, 0.6, 0.92]) engine.render(now.value + tr.dur * p)
+  }
+  for (const gag of IDLES) {
+    const { engine, now } = makeEngine({}, clock); clock += 20_000
+    engine.transient = null
+    assert.equal(engine.playIdle(gag.id), true)
+    for (const p of [0.02, 0.25, 0.5, 0.78, 0.98]) engine.render(now.value + gag.dur * p)
+  }
+})
+
+test('every palette and every accessory combination renders', () => {
+  let clock = 4_000_000
+  for (const p of PALETTE_LIST) for (const hat of ['none', ...HAT_LIST]) {
+    const { engine, now } = makeEngine({ palette: p, hat, face: 'none', body: 'none' }, clock); clock += 10
+    engine.transient = null
+    engine.render(now.value)
+  }
+  for (const face of ['none', ...FACE_LIST]) for (const body of ['none', ...BODY_LIST]) {
+    const { engine, now } = makeEngine({ palette: 'cobalt', hat: 'none', face, body }, clock); clock += 10
+    engine.transient = null
+    engine.render(now.value)
+  }
+})
+
+test('telemetry drives phases, tools, minis, turns and clicks', () => {
+  const { engine, now } = makeEngine({}, 5_000_000)
+  engine.transient = null
+  engine.initialized = true
+  engine.handleEvent({ kind: 'turn', action: 'start', turn: 1 })
+  assert.equal(engine.activity(now.value).id, 'thinking')
+  engine.handleEvent({ kind: 'phase', phase: 'reasoning' })
+  assert.equal(engine.activity(now.value).id, 'reasoning')
+  engine.handleEvent({ kind: 'phase', phase: 'reply' })
+  assert.equal(engine.activity(now.value).id, 'reply')
+  engine.handleEvent({ kind: 'tool', action: 'start', id: 't1', name: 'pwsh', cat: 'command' })
+  assert.equal(engine.activity(now.value).id, 'command')
+  engine.handleEvent({ kind: 'tool', action: 'end', id: 't1', ok: true })
+  assert.equal(engine.activity(now.value).id, 'thinking')
+  engine.handleEvent({ kind: 'mini', action: 'start', id: 'm1' })
+  assert.equal(engine.visibleMiniCount(), 1)
+  engine.handleEvent({ kind: 'mini', action: 'start', id: 'm2' })
+  assert.equal(engine.visibleMiniCount(), 2)
+  engine.handleEvent({ kind: 'mini', action: 'end', id: 'm1', ok: false, stopReason: 'error' })
+  now.value += 1300
+  engine.update(now.value)
+  assert.equal(engine.visibleMiniCount(), 1)
+  engine.handleEvent({ kind: 'mini', action: 'end', id: 'm2', ok: true, stopReason: 'completed' })
+  now.value += 1300; engine.update(now.value)
+  assert.equal(engine.visibleMiniCount(), 0)
+  engine.handleEvent({ kind: 'turn', action: 'end', how: 'done' })
+  assert.equal(engine.activity(now.value).id, 'done')
+  // Click wakes a napper and greets.
+  engine.transient = null; engine.asleep = true
+  const hit = engine.pokeAt(224 * 2, 35 * 2, { left: 0, top: 0, width: 448 * 2, height: 60 * 2 })
+  assert.equal(hit.target, 'main')
+  assert.equal(engine.asleep, false)
+  assert.equal(engine.activity(now.value).id, 'greet')
+})
+
+test('idle scheduler picks only enabled tricks, naps after quiet time and wakes', () => {
+  let t = 6_000_000
+  const { engine, now } = makeEngine({ idleRate: 'frequent', napMinutes: 2 }, t)
+  engine.transient = null
+  engine.initialized = true
+  engine.lastActivityAt = now.value
+  engine.nextIdleAt = now.value + 1
+  // disable all but one
+  const enabled = {}
+  for (const i of IDLES) enabled[i.id] = i.id === 'bolhas'
+  engine.setSettings({ enabled })
+  engine.render(now.value + 2)
+  assert.equal(engine.activity(now.value + 2).id, 'bolhas')
+  engine.render(now.value + 10_000)
+  now.value += 2 * 60_000 + 5
+  engine.render(now.value)
+  assert.equal(engine.activity(now.value).id, 'sleep')
+  engine.handleEvent({ kind: 'turn', action: 'start', turn: 2 })
+  assert.equal(engine.asleep, false)
+  assert.equal(engine.activity(now.value).id, 'thinking')
+})
