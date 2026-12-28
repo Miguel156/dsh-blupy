@@ -239,7 +239,7 @@ function drawMini(g, m, now, pal, settings) {
 function renderMiniLayer(engine, g, now, pal) {
   const settings = engine.settings
   if (settings.maxMinis <= 0) return
-  for (const m of engine.minis.values()) if (m.slot >= 0 && m.slot < settings.maxMinis) drawMini(m, now, pal, settings)
+  for (const m of engine.minis.values()) if (m.slot >= 0 && m.slot < settings.maxMinis) drawMini(g, m, now, pal, settings)
 }
 
 function drawSwarm(engine, g, now) {

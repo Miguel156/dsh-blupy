@@ -133,6 +133,10 @@ const DEFAULT_SETTINGS = {
 }
 
 const SIZE_PX = { sm: 760, md: 980, lg: 1120 }
+// The docked strip shares its row with DSH's statistics. A narrower, right-
+// pinned stage keeps the mascot near the chat's right edge while leaving every
+// reading on the left untouched and still fitting all artwork inside the pane.
+const DOCK_SIZE_PX = { sm: 570, md: 620, lg: 670 }
 const IDLE_EVERY = { frequent: 25_000, normal: 60_000, rare: 150_000 }
 // Languages the user can force in Settings → Language. To add a new one:
 // add its full dictionary to MESSAGES (i18n.js), add its code here, add its

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-12-28
+
+- **Barra inferior reorganizada:** no modo padrão (abaixo do compositor), o espaço do dock agora usa toda a largura da coluna do chat. Os indicadores nativos do DSH — turnos/etapas e desempenho, tokens e acertos no cache — e a porcentagem de contexto ficam todos agrupados à esquerda, com largura natural e sem reticências. O Blupy fica à direita, com o palco redimensionado para caber todas as animações dentro dos limites da coluna do chat, e os botões de engrenagem/minimizar acompanham o mascote. A pílula “Mostrar Blupy” também fica no canto direito quando minimizado.
+- **Mini-ajudantes corrigidos:** a camada de desenho dos minis chamava `drawMini` sem passar o pintor, causando exceção de quadro quando havia mini-ajudantes ativos. A chamada foi corrigida e coberta por teste de renderização.
+- **Testes:** 30 testes, incluindo o layout do dock (leituras com largura natural à esquerda, palco à direita e pílula minimizada) e o desenho de mini-ajudantes.
+
 ## 1.2.0 — 2026-12-28
 
 - **Experimentar sem estorvo:** na aba Animações, clicar em **Experimentar** agora fecha o guarda-roupa para a animação rodar no palco real, em tela cheia. Quando ela termina, o painel reabre sozinho exatamente onde estava: mesma aba, mesma rolagem e foco no botão clicado. Se você reabrir o guarda-roupa manualmente no meio da prévia, ela é interrompida e a posição também é preservada.

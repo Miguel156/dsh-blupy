@@ -8,11 +8,11 @@ import vm from 'node:vm'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const files = ['data.js', 'art.js', 'engine.js', 'scenes-a.js', 'scenes-b.js', 'gags.js', 'i18n.js', 'styles.js']
 const code = files.map(f => readFileSync(resolve(root, 'src/client', f), 'utf8')).join('\n') +
-  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, PALETTES, MESSAGES, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble };'
+  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, PALETTES, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble };'
 const sandbox = { console, setTimeout, clearTimeout, Math, Date }
 vm.createContext(sandbox)
 vm.runInContext(code, sandbox)
-const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, MESSAGES, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble } = sandbox.__api
+const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble } = sandbox.__api
 
 function mockCanvas() {
   const calls = { fill: 0, clear: 0 }
@@ -146,6 +146,34 @@ test('computer scene brings the mascot beside the monitor and keeps bubbles on t
   const defaultXs = []
   drawThoughtBubble(recorder(defaultXs), 100, 20, 15, 1, 3, '#fff')
   assert.deepEqual(defaultXs, rightXs)
+})
+
+test('docked layout gives the DSH readings the full row and pins Blupy to the right', () => {
+  // The docked stage is intentionally narrower than the large overlay stage:
+  // at 620px its body sits at the same right-hand inset as the approved right overlay.
+  assert.deepEqual({ ...DOCK_SIZE_PX }, { sm: 570, md: 620, lg: 670 })
+  assert.ok(DOCK_SIZE_PX.sm < DOCK_SIZE_PX.md && DOCK_SIZE_PX.md < DOCK_SIZE_PX.lg)
+  for (const [key, width] of Object.entries(DOCK_SIZE_PX)) assert.ok(width < SIZE_PX[key], `${key} dock stage fits beside stats`)
+  // The stylesheet makes the dock fill the composer column, lets the stock
+  // readings keep natural width (no ellipsis), moves the context meter into
+  // that left-hand group and gives the mascot auto margin at order 99.
+  assert.match(CSS, /\[data-composer-dock\]:has\(\.bd-stage,\.bd-restore-wrap\)\{[^}]*width:100%[^}]*align-self:stretch;justify-content:flex-start\}/)
+  assert.match(CSS, /\[data-composer-dock\] \[data-composer-stat\]\{flex:0 0 auto\}/)
+  assert.match(CSS, /\[data-composer-dock\] \.bd-stage\{order:99;flex:0 1 var\(--bd-dock-w,620px\);width:var\(--bd-dock-w,620px\);min-width:0;max-width:100%;margin-left:auto\}/)
+  assert.match(CSS, /\[data-composer-dock\] \.bd-restore-wrap\{order:99;[^}]*margin-left:auto/)
+  // Controls travel with the mascot instead of staying at the far left edge.
+  assert.match(CSS, /\.bd-controls\{position:absolute;left:calc\(50% - 190px\);top:8px/)
+})
+
+test('renders mini helpers without throwing', () => {
+  const { engine, canvas } = makeEngine({ ...DEFAULT_SETTINGS, maxMinis: 3, motion: 'always' })
+  engine.transient = null
+  engine.addMini('mini-1', 0)
+  engine.addMini('mini-2', 0)
+  assert.equal(engine.visibleMiniCount(), 2)
+  assert.doesNotThrow(() => engine.render(2_000))
+  assert.ok(canvas.calls.fill > 0)
+  assert.ok(canvas.calls.clear > 0)
 })
 
 test('renders calm, sleeping and all work animations without throwing', () => {

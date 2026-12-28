@@ -292,8 +292,11 @@ function BlupyStage({ sessionId, variant = 'dock' }) {
   )
   return h(React.Fragment, null,
     h('style', null, CSS),
-    h('div', { className: `bd-stage${variant === 'overlay' ? ' bd-stage-overlay' : ''}` },
-      h('div', { className: 'bd-stage-inner', lang: lan, style: { '--bd-w': `${SIZE_PX[settings.size]}px` } },
+    h('div', {
+      className: `bd-stage${variant === 'overlay' ? ' bd-stage-overlay' : ''}`,
+      style: { '--bd-w': `${SIZE_PX[settings.size]}px`, '--bd-dock-w': `${DOCK_SIZE_PX[settings.size] || DOCK_SIZE_PX.md}px` },
+    },
+      h('div', { className: 'bd-stage-inner', lang: lan },
         variant === 'overlay'
           ? h(React.Fragment, null,
               h('div', { className: 'bd-pet-canvas bd-pet-passive', 'aria-hidden': true }, canvas),

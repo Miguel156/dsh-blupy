@@ -164,7 +164,7 @@ Depois do `push`, o GitHub mostra um botão **Compare & pull request** no seu fo
 - **Problema:** o que incomoda hoje ou a ideia que falta; linked issue se houver (`Closes #123`).
 - **Solução:** o que mudou e por quê; decisões de UX (ex.: “o padrão continua abaixo do compositor; a sobreposição é opcional”).
 - **Como testar:** passos objetivos no DSH (ex.: abrir Ajustes → Posição → Sobre a conversa).
-- **Evidências:** screenshots/GIF curto quando a aparência muda; saída dos testes (`28 passing` ou mais).
+- **Evidências:** screenshots/GIF curto quando a aparência muda; saída dos testes (`30 passing` ou mais).
 - **Checklist:**
   - [ ] alterei `src/client/` e regenerbei `client.js` com o build;
   - [ ] todos os testes passam;

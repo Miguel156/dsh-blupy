@@ -141,6 +141,10 @@ const DEFAULT_SETTINGS = {
 }
 
 const SIZE_PX = { sm: 760, md: 980, lg: 1120 }
+// The docked strip shares its row with DSH's statistics. A narrower, right-
+// pinned stage keeps the mascot near the chat's right edge while leaving every
+// reading on the left untouched and still fitting all artwork inside the pane.
+const DOCK_SIZE_PX = { sm: 570, md: 620, lg: 670 }
 const IDLE_EVERY = { frequent: 25_000, normal: 60_000, rare: 150_000 }
 // Languages the user can force in Settings → Language. To add a new one:
 // add its full dictionary to MESSAGES (i18n.js), add its code here, add its
@@ -1785,7 +1789,7 @@ function drawMini(g, m, now, pal, settings) {
 function renderMiniLayer(engine, g, now, pal) {
   const settings = engine.settings
   if (settings.maxMinis <= 0) return
-  for (const m of engine.minis.values()) if (m.slot >= 0 && m.slot < settings.maxMinis) drawMini(m, now, pal, settings)
+  for (const m of engine.minis.values()) if (m.slot >= 0 && m.slot < settings.maxMinis) drawMini(g, m, now, pal, settings)
 }
 
 function drawSwarm(engine, g, now) {
@@ -2580,10 +2584,14 @@ const CSS = `
 .bd-stage{width:100%;display:flex;justify-content:center;padding:2px 0 6px;font-family:inherit;color:var(--dsw-alias-label-primary,#e8edf7)}
 .bd-stage-inner{position:relative;width:min(100%,var(--bd-w,896px));isolation:isolate}
 .bd-stage-inner::before{content:"";position:absolute;inset:12% 9% 4%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--dsw-alias-brand-primary,#4d6bfe) 14%,transparent),transparent 70%);pointer-events:none}
+[data-composer-dock]:has(.bd-stage,.bd-restore-wrap){width:100%;max-width:100%;align-self:stretch;justify-content:flex-start}
+[data-composer-dock] [data-composer-stat]{flex:0 0 auto}
+[data-composer-dock] .bd-stage{order:99;flex:0 1 var(--bd-dock-w,620px);width:var(--bd-dock-w,620px);min-width:0;max-width:100%;margin-left:auto}
+[data-composer-dock] .bd-restore-wrap{order:99;flex:0 0 auto;width:auto;max-width:100%;margin-left:auto;padding:2px 4px 5px}
 .bd-pet-canvas{display:block;width:100%;margin:0;padding:0;border:0;border-radius:26px;background:transparent;cursor:pointer;line-height:0;outline:none;-webkit-tap-highlight-color:transparent}
 .bd-pet-canvas canvas{display:block;width:100%;height:auto;aspect-ratio:448/60;image-rendering:pixelated;image-rendering:crisp-edges}
 .bd-pet-canvas:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:-4px}
-.bd-controls{position:absolute;left:8px;top:8px;z-index:4;display:flex;gap:5px;pointer-events:auto}
+.bd-controls{position:absolute;left:calc(50% - 190px);top:8px;z-index:4;display:flex;gap:5px;pointer-events:auto}
 .bd-ctl{display:grid;place-items:center;width:26px;height:26px;padding:0;border:1px solid var(--dsw-alias-border-l1,#3a4258);border-radius:999px;background:var(--dsw-alias-bg-layer-2,#1d2230);color:var(--dsw-alias-label-secondary,#a5b0c7);cursor:pointer;opacity:.64;transition:opacity .15s,border-color .15s,color .15s,transform .15s}
 .bd-ctl:hover,.bd-ctl:focus-visible{opacity:1;color:var(--dsw-alias-label-primary,#edf2ff);border-color:var(--dsw-alias-border-l2,#5a6684);transform:translateY(-1px);outline:none}
 .bd-ctl:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:2px}
@@ -3035,8 +3043,11 @@ function BlupyStage({ sessionId, variant = 'dock' }) {
   )
   return h(React.Fragment, null,
     h('style', null, CSS),
-    h('div', { className: `bd-stage${variant === 'overlay' ? ' bd-stage-overlay' : ''}` },
-      h('div', { className: 'bd-stage-inner', lang: lan, style: { '--bd-w': `${SIZE_PX[settings.size]}px` } },
+    h('div', {
+      className: `bd-stage${variant === 'overlay' ? ' bd-stage-overlay' : ''}`,
+      style: { '--bd-w': `${SIZE_PX[settings.size]}px`, '--bd-dock-w': `${DOCK_SIZE_PX[settings.size] || DOCK_SIZE_PX.md}px` },
+    },
+      h('div', { className: 'bd-stage-inner', lang: lan },
         variant === 'overlay'
           ? h(React.Fragment, null,
               h('div', { className: 'bd-pet-canvas bd-pet-passive', 'aria-hidden': true }, canvas),
