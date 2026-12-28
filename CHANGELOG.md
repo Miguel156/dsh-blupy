@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 — 2026-12-28
+
+- **Cena de computador mais junto e mais clara:** o mascote agora fica ao lado do monitor (antes havia um vão largo entre os dois). Durante o uso do computador, a bolha de pensamento aparece à esquerda do Blupy, sem encostar no monitor, no mouse ou nas luzes da tela.
+- **Bolha de raciocínio à esquerda:** na cena de raciocínio, a bolha também foi para o lado esquerdo para não sobrepor a página de código/laptop à direita.
+- **Alinhamento direito da sobreposição corrigido:** em “Sobre a conversa” com alinhamento à direita, o mascote agora fica no canto direito acima do compositor, na área calma marcada na print, em vez de centralizado na faixa larga. O alinhamento esquerda/centro continua igual, e a pílula “Mostrar Blupy” acompanha a nova posição.
+- **Testes:** 23 testes, incluindo a geometria do alinhamento direito, a posição da cena de computador e a reflexão da bolha para a esquerda.
+
 ## 1.1.0 — 2026-12-28
 
 - **Posição sobre a conversa:** novo ajuste opcional “Sobre a conversa” mantém o padrão abaixo do compositor, mas permite flutuar o Blupy acima da caixa de mensagem, em cima do texto, sem reservar espaço no layout. Inclui alinhamento esquerda/centro/direita e acompanha redimensionamentos da janela.

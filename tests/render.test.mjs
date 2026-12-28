@@ -8,11 +8,11 @@ import vm from 'node:vm'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const files = ['data.js', 'art.js', 'engine.js', 'scenes-a.js', 'scenes-b.js', 'gags.js', 'i18n.js', 'styles.js']
 const code = files.map(f => readFileSync(resolve(root, 'src/client', f), 'utf8')).join('\n') +
-  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, PALETTES, MESSAGES, normalizeSettings, DEFAULT_SETTINGS };'
+  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, PALETTES, MESSAGES, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble };'
 const sandbox = { console, setTimeout, clearTimeout, Math, Date }
 vm.createContext(sandbox)
 vm.runInContext(code, sandbox)
-const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, MESSAGES, normalizeSettings, DEFAULT_SETTINGS } = sandbox.__api
+const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, MESSAGES, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble } = sandbox.__api
 
 function mockCanvas() {
   const calls = { fill: 0, clear: 0 }
@@ -96,6 +96,56 @@ test('English dictionary covers the UI concepts and not just Portuguese fallback
   assert.equal(MESSAGES.en['status.work.thinking'], 'thinking about your message')
   assert.match(MESSAGES.en['preset.cobalto'], /Cobalt/)
   assert.match(MESSAGES.en['anim.reply'], /Typing/)
+})
+
+test('right-aligned overlay pins the mascot to the marked right-hand spot', () => {
+  // Geometry measured live in the DSH renderer (CSS px) when the issue was reported.
+  const anchor = { left: 280, top: 968, width: 1824.2000732421875, height: 0, viewportW: 2752, viewportH: 1104 }
+  const layout = computeOverlayLayout(anchor, { size: 'md', overlayAlign: 'right' })
+  assert.equal(layout.width, 980)
+  assert.equal(layout.justify, 'center')
+  const expectedInset = Math.max(OVERLAY_LAYOUT.rightInsetMin, Math.min(OVERLAY_LAYOUT.rightInsetMax, anchor.width * OVERLAY_LAYOUT.rightInsetRatio))
+  const expectedCenter = anchor.left + anchor.width - expectedInset
+  assert.ok(Math.abs(layout.left + layout.width / 2 - expectedCenter) < 0.01)
+  // Mascot body centre sits ~232 CSS px above the dock's top edge, far above the old bottom-aligned row.
+  const stageBottomY = anchor.viewportH - layout.bottom
+  const stageHeight = layout.width * OVERLAY_LAYOUT.logicalHeight / OVERLAY_LAYOUT.logicalWidth
+  const petCenterY = stageBottomY - stageHeight * (OVERLAY_LAYOUT.logicalHeight - OVERLAY_LAYOUT.petCenterFromTop) / OVERLAY_LAYOUT.logicalHeight
+  assert.ok(Math.abs(petCenterY - (anchor.top - OVERLAY_LAYOUT.rightCenterRaise)) < 0.01)
+  assert.ok(layout.bottom > anchor.viewportH - anchor.top + OVERLAY_LAYOUT.defaultBottomGap + 150)
+})
+
+test('left and centre overlay alignments keep their previous bottom placement', () => {
+  const anchor = { left: 280, top: 968, width: 1824.2000732421875, height: 0, viewportW: 2752, viewportH: 1104 }
+  const baseBottom = anchor.viewportH - anchor.top + OVERLAY_LAYOUT.defaultBottomGap
+  const left = computeOverlayLayout(anchor, { size: 'md', overlayAlign: 'left' })
+  assert.equal(left.left, anchor.left + 10)
+  assert.equal(left.bottom, baseBottom)
+  assert.equal(left.justify, 'flex-start')
+  const center = computeOverlayLayout(anchor, { size: 'md', overlayAlign: 'center' })
+  assert.ok(Math.abs(center.left - (anchor.left + (anchor.width - center.width) / 2)) < 0.01)
+  assert.equal(center.bottom, baseBottom)
+  assert.equal(center.justify, 'center')
+})
+
+test('computer scene brings the mascot beside the monitor and keeps bubbles on the left', () => {
+  // Was x=172 with monitor at +134; the new composition tightens both sides.
+  assert.ok(COMPUTER_MONITOR_DX < 134)
+  assert.ok(COMPUTER_MONITOR_DX >= 80)
+  assert.ok(COMPUTER_PET_X > 172)
+  assert.equal(COMPUTER_PET_X + COMPUTER_MONITOR_DX, 284)
+  assert.equal(COMPUTER_BUBBLE_SIDE, 'left')
+  // Thought-bubble mirroring: left-side centres are the horizontal reflection of right-side ones around the anchor.
+  const rightXs = [], leftXs = []
+  const recorder = out => ({ ellipse(x) { out.push(x) } })
+  drawThoughtBubble(recorder(rightXs), 100, 20, 15, 1, 3, '#fff', 'right')
+  drawThoughtBubble(recorder(leftXs), 100, 20, 15, 1, 3, '#fff', 'left')
+  assert.ok(rightXs.length >= 9 && leftXs.length === rightXs.length)
+  for (let i = 0; i < rightXs.length; i++) assert.ok(Math.abs(leftXs[i] - (200 - rightXs[i])) < 1e-9, `bubble ellipse ${i}`)
+  // Default remains the right side so existing thinking scene is unchanged.
+  const defaultXs = []
+  drawThoughtBubble(recorder(defaultXs), 100, 20, 15, 1, 3, '#fff')
+  assert.deepEqual(defaultXs, rightXs)
 })
 
 test('renders calm, sleeping and all work animations without throwing', () => {

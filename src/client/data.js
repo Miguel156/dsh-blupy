@@ -140,6 +140,48 @@ const IDLE_EVERY = { frequent: 25_000, normal: 60_000, rare: 150_000 }
 // See docs/TRANSLATIONS.md.
 const SELECTABLE_LANGUAGES = ['pt', 'en']
 
+// Overlay geometry, in CSS pixels, shared by the Client and the render tests.
+// "Right" pins the mascot's body to the calm right-hand corner above the
+// composer instead of centring the wide stage near the pane edge.
+const OVERLAY_LAYOUT = {
+  defaultBottomGap: 4,
+  rightInsetRatio: 0.158,
+  rightInsetMin: 190,
+  rightInsetMax: 288,
+  rightCenterRaise: 232,
+  petCenterFromTop: 37,
+  logicalHeight: 60,
+  logicalWidth: 448,
+}
+
+function computeOverlayLayout(anchor, settings) {
+  const vw = anchor.viewportW
+  const vh = anchor.viewportH
+  const sizeWidth = SIZE_PX[settings.size] || SIZE_PX.md
+  const available = Math.max(320, anchor.width - 12)
+  const width = Math.max(320, Math.min(sizeWidth, available, vw - 16))
+  let left = anchor.left + 10
+  let bottom = Math.max(8, vh - anchor.top + OVERLAY_LAYOUT.defaultBottomGap)
+  const align = settings.overlayAlign
+  if (align === 'right') {
+    const inset = Math.max(OVERLAY_LAYOUT.rightInsetMin, Math.min(OVERLAY_LAYOUT.rightInsetMax, anchor.width * OVERLAY_LAYOUT.rightInsetRatio))
+    const centerX = anchor.left + anchor.width - inset
+    left = centerX - width / 2
+    const stageHeight = width * OVERLAY_LAYOUT.logicalHeight / OVERLAY_LAYOUT.logicalWidth
+    const petCenterFromBottom = stageHeight * (OVERLAY_LAYOUT.logicalHeight - OVERLAY_LAYOUT.petCenterFromTop) / OVERLAY_LAYOUT.logicalHeight
+    const baseBottom = vh - anchor.top + OVERLAY_LAYOUT.defaultBottomGap
+    const raise = Math.max(0, OVERLAY_LAYOUT.rightCenterRaise - OVERLAY_LAYOUT.defaultBottomGap - petCenterFromBottom)
+    bottom = Math.max(8, baseBottom + raise)
+  } else if (align === 'center') {
+    left = anchor.left + (anchor.width - width) / 2
+  }
+  left = Math.max(8, Math.min(vw - width - 8, left))
+  // The compact restore pill for right alignment sits where the mascot itself
+  // sits, not at the overhanging right edge of the wide stage.
+  const justify = align === 'left' ? 'flex-start' : 'center'
+  return { left, bottom, width, justify }
+}
+
 const CATEGORY_PRIORITY = ['command', 'edit', 'reply', 'reasoning', 'web', 'computer', 'mail', 'plan', 'read', 'schedule', 'agent', 'wait', 'tool', 'thinking']
 const TOOL_CATS = ['command', 'edit', 'read', 'web', 'computer', 'mail', 'schedule', 'plan', 'agent', 'wait', 'tool', 'present']
 

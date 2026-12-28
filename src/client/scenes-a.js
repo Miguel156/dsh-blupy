@@ -81,6 +81,13 @@ function drawComputer(g, x, y, phase) {
   g.rect(x - 4, y + h, 8, 3, C.ink); g.rect(x - 11, y + h + 2, 22, 2, C.ink)
 }
 
+// The computer scene is composed around the centre of the canvas. Moving both
+// the mascot and the monitor inward keeps him right beside the screen instead
+// of leaving a wide empty gap in the middle of the strip.
+const COMPUTER_PET_X = 194
+const COMPUTER_MONITOR_DX = 90
+const COMPUTER_BUBBLE_SIDE = 'left'
+
 function drawNote(g, x, y, phase, scale = 1) {
   const w = 14 * scale, h = 15 * scale
   const rot = Math.sin(phase * 2.6) * 0.08
@@ -317,7 +324,8 @@ function drawWork(engine, g, now, pal, kind) {
     case 'reasoning': {
       const x = 192
       const thinkBeat = now * 0.007
-      drawThoughtBubble(g, x + 28, 25 + Math.sin(thinkBeat * 0.6) * 1.2, MAIN_R, (now % 4200) / 1050, 4, C.cloud)
+      // Code page and laptop sit to the right: keep the bubble on the left.
+      drawThoughtBubble(g, x - 28, 25 + Math.sin(thinkBeat * 0.6) * 1.2, MAIN_R, (now % 4200) / 1050, 4, C.cloud, 'left')
       drawCodePage(g, x + 96, 14, phase, false)
       // scrolling "reading" highlight on the code page
       const scan = (now * 0.018) % 24
@@ -331,7 +339,7 @@ function drawWork(engine, g, now, pal, kind) {
       })
       for (let i = 0; i < 3; i++) {
         const ang = now * 0.0038 + i * (Math.PI * 2 / 3)
-        drawSpark(g, 271 + Math.cos(ang) * 17, 20 + Math.sin(ang) * 7, i === 0 ? 1 : 0, i % 2 ? C.aqua : C.gold, 0.6 + 0.4 * Math.sin(now * 0.007 + i))
+        drawSpark(g, x - 53 + Math.cos(ang) * 17, 20 + Math.sin(ang) * 7, i === 0 ? 1 : 0, i % 2 ? C.aqua : C.gold, 0.6 + 0.4 * Math.sin(now * 0.007 + i))
       }
       drawGear(g, x + 128 + Math.sin(now * 0.0024) * 1.5, 42, phase * 2.8, C.sky)
       break
@@ -378,8 +386,11 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'computer': {
-      const x = 172
-      drawComputer(g, x + 134, 14, now * 0.0012)
+      const x = COMPUTER_PET_X
+      // A thought bubble may accompany computer work; it lives on the left so
+      // it can never collide with the monitor, mouse or their highlights.
+      drawThoughtBubble(g, x - 17, BASE_Y - 29 + Math.sin(now * 0.002) * 0.8, MAIN_R, (now % 4200) / 1050, 3, C.cloud, COMPUTER_BUBBLE_SIDE)
+      drawComputer(g, x + COMPUTER_MONITOR_DX, 14, now * 0.0012)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.003) * 0.6, MAIN_R, { ...a, eye: 'focus', mouth: 'flat', armL: 'rest', armR: 'mid', lookX: 1, phase })
       const mx = x + 27, my = 46 + Math.round(Math.sin(now * 0.008) * 0.8)
       g.ellipse(mx, my, 4.6, 6.3, C.ink); g.ellipse(mx, my, 3.6, 5.2, C.cloud); g.rect(mx, my - 4, 1, 3, C.ink); g.rect(mx - 1, my - 1, 2, 1, C.aqua)

@@ -881,22 +881,26 @@ function drawCodePage(g, x, y, phase, editing = false) {
   }
 }
 
-function drawThoughtBubble(g, x, y, r, t, dots = 3, color = C.cloud) {
+function drawThoughtBubble(g, x, y, r, t, dots = 3, color = C.cloud, side = 'right') {
   const appear = easeOut(clamp01(t * 3))
   if (appear <= 0) return
   const bx = x, by = y
   const scale = appear
-  g.ellipse(bx + r * 0.9, by + r * 0.55, r * 0.16 * scale + 0.6, r * 0.12 * scale + 0.6, C.ink)
-  g.ellipse(bx + r * 0.9, by + r * 0.55, r * 0.16 * scale, r * 0.12 * scale, color)
-  g.ellipse(bx + r * 1.5, by + r * 0.12, r * 0.24 * scale + 0.7, r * 0.18 * scale + 0.7, C.ink)
-  g.ellipse(bx + r * 1.5, by + r * 0.12, r * 0.24 * scale, r * 0.18 * scale, color)
-  g.ellipse(bx + r * 2.55, by - r * 0.50, r * 0.98 * scale + 1.2, r * 0.62 * scale + 1.2, C.ink)
-  g.ellipse(bx + r * 2.55, by - r * 0.50, r * 0.98 * scale, r * 0.62 * scale, color)
+  // `side` mirrors the cloud and its trail around the anchor point. Scenes
+  // with a monitor/page to the right use 'left' so the bubble never collides
+  // with the computer while the mascot is thinking.
+  const dir = side === 'left' ? -1 : 1
+  g.ellipse(bx + dir * r * 0.9, by + r * 0.55, r * 0.16 * scale + 0.6, r * 0.12 * scale + 0.6, C.ink)
+  g.ellipse(bx + dir * r * 0.9, by + r * 0.55, r * 0.16 * scale, r * 0.12 * scale, color)
+  g.ellipse(bx + dir * r * 1.5, by + r * 0.12, r * 0.24 * scale + 0.7, r * 0.18 * scale + 0.7, C.ink)
+  g.ellipse(bx + dir * r * 1.5, by + r * 0.12, r * 0.24 * scale, r * 0.18 * scale, color)
+  g.ellipse(bx + dir * r * 2.55, by - r * 0.50, r * 0.98 * scale + 1.2, r * 0.62 * scale + 1.2, C.ink)
+  g.ellipse(bx + dir * r * 2.55, by - r * 0.50, r * 0.98 * scale, r * 0.62 * scale, color)
   const count = dots || 3
   for (let i = 0; i < count; i++) {
     const on = Math.sin((t * 5.2 - i * 0.9)) > -0.1
     const dx = (i - (count - 1) / 2) * r * 0.55
-    g.ellipse(bx + r * 2.55 + dx, by - r * 0.50, r * 0.13 * scale, r * 0.13 * scale, on ? '#365680' : '#b4c8e8')
+    g.ellipse(bx + dir * r * 2.55 + dir * dx, by - r * 0.50, r * 0.13 * scale, r * 0.13 * scale, on ? '#365680' : '#b4c8e8')
   }
 }
 

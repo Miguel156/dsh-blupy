@@ -148,6 +148,48 @@ const IDLE_EVERY = { frequent: 25_000, normal: 60_000, rare: 150_000 }
 // See docs/TRANSLATIONS.md.
 const SELECTABLE_LANGUAGES = ['pt', 'en']
 
+// Overlay geometry, in CSS pixels, shared by the Client and the render tests.
+// "Right" pins the mascot's body to the calm right-hand corner above the
+// composer instead of centring the wide stage near the pane edge.
+const OVERLAY_LAYOUT = {
+  defaultBottomGap: 4,
+  rightInsetRatio: 0.158,
+  rightInsetMin: 190,
+  rightInsetMax: 288,
+  rightCenterRaise: 232,
+  petCenterFromTop: 37,
+  logicalHeight: 60,
+  logicalWidth: 448,
+}
+
+function computeOverlayLayout(anchor, settings) {
+  const vw = anchor.viewportW
+  const vh = anchor.viewportH
+  const sizeWidth = SIZE_PX[settings.size] || SIZE_PX.md
+  const available = Math.max(320, anchor.width - 12)
+  const width = Math.max(320, Math.min(sizeWidth, available, vw - 16))
+  let left = anchor.left + 10
+  let bottom = Math.max(8, vh - anchor.top + OVERLAY_LAYOUT.defaultBottomGap)
+  const align = settings.overlayAlign
+  if (align === 'right') {
+    const inset = Math.max(OVERLAY_LAYOUT.rightInsetMin, Math.min(OVERLAY_LAYOUT.rightInsetMax, anchor.width * OVERLAY_LAYOUT.rightInsetRatio))
+    const centerX = anchor.left + anchor.width - inset
+    left = centerX - width / 2
+    const stageHeight = width * OVERLAY_LAYOUT.logicalHeight / OVERLAY_LAYOUT.logicalWidth
+    const petCenterFromBottom = stageHeight * (OVERLAY_LAYOUT.logicalHeight - OVERLAY_LAYOUT.petCenterFromTop) / OVERLAY_LAYOUT.logicalHeight
+    const baseBottom = vh - anchor.top + OVERLAY_LAYOUT.defaultBottomGap
+    const raise = Math.max(0, OVERLAY_LAYOUT.rightCenterRaise - OVERLAY_LAYOUT.defaultBottomGap - petCenterFromBottom)
+    bottom = Math.max(8, baseBottom + raise)
+  } else if (align === 'center') {
+    left = anchor.left + (anchor.width - width) / 2
+  }
+  left = Math.max(8, Math.min(vw - width - 8, left))
+  // The compact restore pill for right alignment sits where the mascot itself
+  // sits, not at the overhanging right edge of the wide stage.
+  const justify = align === 'left' ? 'flex-start' : 'center'
+  return { left, bottom, width, justify }
+}
+
 const CATEGORY_PRIORITY = ['command', 'edit', 'reply', 'reasoning', 'web', 'computer', 'mail', 'plan', 'read', 'schedule', 'agent', 'wait', 'tool', 'thinking']
 const TOOL_CATS = ['command', 'edit', 'read', 'web', 'computer', 'mail', 'schedule', 'plan', 'agent', 'wait', 'tool', 'present']
 
@@ -1073,22 +1115,26 @@ function drawCodePage(g, x, y, phase, editing = false) {
   }
 }
 
-function drawThoughtBubble(g, x, y, r, t, dots = 3, color = C.cloud) {
+function drawThoughtBubble(g, x, y, r, t, dots = 3, color = C.cloud, side = 'right') {
   const appear = easeOut(clamp01(t * 3))
   if (appear <= 0) return
   const bx = x, by = y
   const scale = appear
-  g.ellipse(bx + r * 0.9, by + r * 0.55, r * 0.16 * scale + 0.6, r * 0.12 * scale + 0.6, C.ink)
-  g.ellipse(bx + r * 0.9, by + r * 0.55, r * 0.16 * scale, r * 0.12 * scale, color)
-  g.ellipse(bx + r * 1.5, by + r * 0.12, r * 0.24 * scale + 0.7, r * 0.18 * scale + 0.7, C.ink)
-  g.ellipse(bx + r * 1.5, by + r * 0.12, r * 0.24 * scale, r * 0.18 * scale, color)
-  g.ellipse(bx + r * 2.55, by - r * 0.50, r * 0.98 * scale + 1.2, r * 0.62 * scale + 1.2, C.ink)
-  g.ellipse(bx + r * 2.55, by - r * 0.50, r * 0.98 * scale, r * 0.62 * scale, color)
+  // `side` mirrors the cloud and its trail around the anchor point. Scenes
+  // with a monitor/page to the right use 'left' so the bubble never collides
+  // with the computer while the mascot is thinking.
+  const dir = side === 'left' ? -1 : 1
+  g.ellipse(bx + dir * r * 0.9, by + r * 0.55, r * 0.16 * scale + 0.6, r * 0.12 * scale + 0.6, C.ink)
+  g.ellipse(bx + dir * r * 0.9, by + r * 0.55, r * 0.16 * scale, r * 0.12 * scale, color)
+  g.ellipse(bx + dir * r * 1.5, by + r * 0.12, r * 0.24 * scale + 0.7, r * 0.18 * scale + 0.7, C.ink)
+  g.ellipse(bx + dir * r * 1.5, by + r * 0.12, r * 0.24 * scale, r * 0.18 * scale, color)
+  g.ellipse(bx + dir * r * 2.55, by - r * 0.50, r * 0.98 * scale + 1.2, r * 0.62 * scale + 1.2, C.ink)
+  g.ellipse(bx + dir * r * 2.55, by - r * 0.50, r * 0.98 * scale, r * 0.62 * scale, color)
   const count = dots || 3
   for (let i = 0; i < count; i++) {
     const on = Math.sin((t * 5.2 - i * 0.9)) > -0.1
     const dx = (i - (count - 1) / 2) * r * 0.55
-    g.ellipse(bx + r * 2.55 + dx, by - r * 0.50, r * 0.13 * scale, r * 0.13 * scale, on ? '#365680' : '#b4c8e8')
+    g.ellipse(bx + dir * r * 2.55 + dir * dx, by - r * 0.50, r * 0.13 * scale, r * 0.13 * scale, on ? '#365680' : '#b4c8e8')
   }
 }
 
@@ -1581,6 +1627,13 @@ function drawComputer(g, x, y, phase) {
   g.rect(x - 4, y + h, 8, 3, C.ink); g.rect(x - 11, y + h + 2, 22, 2, C.ink)
 }
 
+// The computer scene is composed around the centre of the canvas. Moving both
+// the mascot and the monitor inward keeps him right beside the screen instead
+// of leaving a wide empty gap in the middle of the strip.
+const COMPUTER_PET_X = 194
+const COMPUTER_MONITOR_DX = 90
+const COMPUTER_BUBBLE_SIDE = 'left'
+
 function drawNote(g, x, y, phase, scale = 1) {
   const w = 14 * scale, h = 15 * scale
   const rot = Math.sin(phase * 2.6) * 0.08
@@ -1817,7 +1870,8 @@ function drawWork(engine, g, now, pal, kind) {
     case 'reasoning': {
       const x = 192
       const thinkBeat = now * 0.007
-      drawThoughtBubble(g, x + 28, 25 + Math.sin(thinkBeat * 0.6) * 1.2, MAIN_R, (now % 4200) / 1050, 4, C.cloud)
+      // Code page and laptop sit to the right: keep the bubble on the left.
+      drawThoughtBubble(g, x - 28, 25 + Math.sin(thinkBeat * 0.6) * 1.2, MAIN_R, (now % 4200) / 1050, 4, C.cloud, 'left')
       drawCodePage(g, x + 96, 14, phase, false)
       // scrolling "reading" highlight on the code page
       const scan = (now * 0.018) % 24
@@ -1831,7 +1885,7 @@ function drawWork(engine, g, now, pal, kind) {
       })
       for (let i = 0; i < 3; i++) {
         const ang = now * 0.0038 + i * (Math.PI * 2 / 3)
-        drawSpark(g, 271 + Math.cos(ang) * 17, 20 + Math.sin(ang) * 7, i === 0 ? 1 : 0, i % 2 ? C.aqua : C.gold, 0.6 + 0.4 * Math.sin(now * 0.007 + i))
+        drawSpark(g, x - 53 + Math.cos(ang) * 17, 20 + Math.sin(ang) * 7, i === 0 ? 1 : 0, i % 2 ? C.aqua : C.gold, 0.6 + 0.4 * Math.sin(now * 0.007 + i))
       }
       drawGear(g, x + 128 + Math.sin(now * 0.0024) * 1.5, 42, phase * 2.8, C.sky)
       break
@@ -1878,8 +1932,11 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'computer': {
-      const x = 172
-      drawComputer(g, x + 134, 14, now * 0.0012)
+      const x = COMPUTER_PET_X
+      // A thought bubble may accompany computer work; it lives on the left so
+      // it can never collide with the monitor, mouse or their highlights.
+      drawThoughtBubble(g, x - 17, BASE_Y - 29 + Math.sin(now * 0.002) * 0.8, MAIN_R, (now % 4200) / 1050, 3, C.cloud, COMPUTER_BUBBLE_SIDE)
+      drawComputer(g, x + COMPUTER_MONITOR_DX, 14, now * 0.0012)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.003) * 0.6, MAIN_R, { ...a, eye: 'focus', mouth: 'flat', armL: 'rest', armR: 'mid', lookX: 1, phase })
       const mx = x + 27, my = 46 + Math.round(Math.sin(now * 0.008) * 0.8)
       g.ellipse(mx, my, 4.6, 6.3, C.ink); g.ellipse(mx, my, 3.6, 5.2, C.cloud); g.rect(mx, my - 4, 1, 3, C.ink); g.rect(mx - 1, my - 1, 2, 1, C.aqua)
@@ -2986,17 +3043,10 @@ function BlupyFloatingSeat() {
   if (settings.placement !== 'above' || !anchor || !sessionId) return null
   const vw = anchor.viewportW || window.innerWidth
   const vh = anchor.viewportH || window.innerHeight
-  const available = Math.max(320, anchor.width - 12)
-  const width = Math.max(320, Math.min(SIZE_PX[settings.size], available, vw - 16))
-  let left = anchor.left + 10
-  if (settings.overlayAlign === 'right') left = anchor.left + anchor.width - width - 10
-  else if (settings.overlayAlign === 'center') left = anchor.left + (anchor.width - width) / 2
-  left = Math.max(8, Math.min(vw - width - 8, left))
-  const bottom = Math.max(8, vh - anchor.top + 4)
-  const justify = settings.overlayAlign === 'right' ? 'flex-end' : settings.overlayAlign === 'center' ? 'center' : 'flex-start'
+  const layout = computeOverlayLayout({ ...anchor, viewportW: vw, viewportH: vh }, settings)
   return h('div', {
     className: 'bd-floating', lang: forcedLanguage() || undefined,
-    style: { left: `${left}px`, bottom: `${bottom}px`, width: `${width}px`, justifyContent: justify },
+    style: { left: `${layout.left}px`, bottom: `${layout.bottom}px`, width: `${layout.width}px`, justifyContent: layout.justify },
   }, settings.minimized ? h(BlupyRestoreChip) : h(BlupyStage, { sessionId, variant: 'overlay' }))
 }
 

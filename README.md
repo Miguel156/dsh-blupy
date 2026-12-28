@@ -15,13 +15,13 @@
 | O DSH está… | O que o Blupy encena |
 | --- | --- |
 | pensando na sua mensagem | balança o corpo, tamborila a nadadeira e faz a bolha de pensamento pulsar com ideias e engrenagem girando |
-| raciocinando | digita no laptop, balança a cabeça e acompanha o código rolando com destaque e faíscas orbitando |
+| raciocinando | digita no laptop com a bolha de pensamento à esquerda, balança a cabeça e acompanha o código rolando com destaque e faíscas orbitando |
 | escrevendo a resposta | digita no laptop enquanto uma página vai sendo preenchida |
 | rodando comando (`pwsh`, terminal etc.) | opera um teclado na frente de um terminal |
 | editando arquivos | digita no laptop ao lado de uma página de código; linhas vermelhas e verdes trocam com um lápis |
 | lendo ou pesquisando | usa uma lupa sobre uma página com a linha destacada descendo |
 | navegando na web | aponta para uma página que carrega e rola |
-| usando o computador (`cua_run_code`) | segura o mouse e clica em botões de um monitor |
+| usando o computador (`cua_run_code`) | fica junto do monitor segurando o mouse e clicando nos botões, com a bolha de pensamento à esquerda |
 | mandando recado (`send_message`, `im_send`…) | lança um aviãozinho de papel |
 | criando ou consultando lembrete (`schedule_*`) | examina uma nota amarela e um relógio |
 | planejando (metas, timeline, tarefas) | aponta para uma planta azul e tem uma ideia |
@@ -39,7 +39,7 @@ O mapeamento é feito **pelo nome da ferramenta e pelo tipo do evento**, nunca p
 - **Mini-ajudantes** — cada subagente vira um mini Blupy trabalhando no laptop, até o limite escolhido (padrão 5, de 0 a 5). Se chegarem mais do que o limite, aparece um contador com bolinhas orbitando. Quando um mini termina, ele pula, mostra o visto verde e sai; se falhar, aparece um X vermelho.
 - **Guarda-roupa** — abra com o **botão de engrenagem** ou com o **botão direito** no Blupy. São **23 figurinos prontos**, **8 paletas** (Cobalto, Meia-noite, Aurora, Violeta, Coral, Esmeralda, Solar e Gelo) e **30 acessórios** para misturar: 15 chapéus, 6 itens de rosto e 9 itens de corpo. Escolher um acessório transforma o visual em “Personalizado”.
 - **Idioma do Blupy** — escolha explícita entre **Automático (idioma do DSH)**, **Português** e **English** em Ajustes. A troca vale na hora para o guarda-roupa, botões, rótulos e legenda ao vivo, sem depender do idioma da interface do DSH.
-- **Posição e minimização** — o padrão continua embaixo do compositor. Em Ajustes → Posição, escolha **Sobre a conversa** para o Blupy flutuar **acima da caixa de mensagem, em cima do texto**, sem reservar espaço no layout; dá para alinhar à esquerda, centro ou direita. O botão **“–”** ao lado da engrenagem minimiza o mascote para uma pílula discreta **“Mostrar Blupy”**, que o traz de volta com um clique.
+- **Posição e minimização** — o padrão continua embaixo do compositor. Em Ajustes → Posição, escolha **Sobre a conversa** para o Blupy flutuar **acima da caixa de mensagem, em cima do texto**, sem reservar espaço no layout; dá para alinhar à esquerda, centro ou direita. À direita, ele fica no canto direito acima do compositor, na área livre ao lado da conversa. O botão **“–”** ao lado da engrenagem minimiza o mascote para uma pílula discreta **“Mostrar Blupy”**, que o traz de volta com um clique.
 - **Ajustes** — tamanho (Pequeno/Médio/Grande), quantidade de minis, frequência das brincadeiras, tempo para dormir, movimento (Automático/Sempre/Reduzido) e figurino automático pelo relógio (Cobalto de dia, Noturna das 18h às 6h).
 - **Chegadas com estilo** — quatro maneiras de surgir ao abrir a conversa.
 - **Só para você** — ele muda a carinha, pisca, respira, solta bolhas e responde a cliques com um aceno e corações sempre que a aba está aberta.
@@ -76,7 +76,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.1.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.0/dsh-blupy-1.1.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.1.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.1/dsh-blupy-1.1.1.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 

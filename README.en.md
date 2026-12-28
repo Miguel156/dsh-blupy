@@ -13,13 +13,13 @@
 | DSH is… | Blupy acts it out |
 | --- | --- |
 | thinking about your message | rocks in place, taps his flipper and makes the thought bubble pulse with orbiting ideas and a turning gear |
-| reasoning | types at the laptop while the code highlight scrolls and sparks orbit his head |
+| reasoning | types at the laptop with the thought bubble on his left while the code highlight scrolls and sparks orbit his head |
 | writing the reply | types while a page fills up |
 | running a command (`pwsh`, terminal tools) | taps a keyboard in front of a terminal |
 | editing files | types beside a code page while red and green lines swap with a pencil |
 | reading or searching | uses a magnifying glass over a page with a moving highlighted line |
 | browsing the web | points at a page that loads and scrolls |
-| using the computer (`cua_run_code`) | holds a mouse and clicks boxes on a monitor |
+| using the computer (`cua_run_code`) | stays close beside the monitor holding the mouse and clicking boxes, with the thought bubble on his left |
 | sending a message (`send_message`, `im_send`…) | launches a paper plane |
 | creating or checking a reminder (`schedule_*`) | studies a yellow note and a clock |
 | planning (goals, timeline, tasks) | points at a blueprint as an idea lights up |
@@ -37,7 +37,7 @@ Tools are mapped **by tool name and event type**, never by their contents. Unkno
 - **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). More than the limit adds a counter with orbiting dots. A finished mini hops, shows a green check and leaves; failures show a red X.
 - **Wardrobe** — open with the **gear button** or **right-click** on Blupy. There are **23 ready-made outfits**, **8 palettes** (Cobalt, Midnight, Aurora, Violet, Coral, Emerald, Solar, Ice) and **30 mix-and-match accessories**: 15 hats, 6 face items, 9 body items. Picking any accessory switches the look to “Custom”.
 - **Blupy’s language** — an explicit choice of **Automatic (DSH language)**, **Português** or **English** in Settings. It switches the wardrobe, buttons, labels and live caption right away, regardless of the DSH interface language.
-- **Position and minimize** — the default stays below the composer. Under Settings → Position, choose **Over the chat** to float Blupy **above the message box, on top of the transcript**, without reserving layout space; you can align him left, center or right. The **“–”** button next to the gear minimizes him into a small **“Show Blupy”** pill that restores him with one click.
+- **Position and minimize** — the default stays below the composer. Under Settings → Position, choose **Over the chat** to float Blupy **above the message box, on top of the transcript**, without reserving layout space; you can align him left, center or right. On the right, he sits in the free corner above the composer beside the transcript. The **“–”** button next to the gear minimizes him into a small **“Show Blupy”** pill that restores him with one click.
 - **Settings** — size (Small/Medium/Large), number of minis, idle frequency, nap delay, motion (Automatic/Always/Reduced) and automatic clock outfit (Cobalt by day, Night from 6 pm to 6 am).
 - **Four arrivals**, plus breathing, blinking, little escaping bubbles and click greetings with a wave and hearts.
 - **Accessible** — native button around the canvas, visible focus, label and live caption in the chosen language (Portuguese or English), and respect for the system “reduce motion” preference.
@@ -73,7 +73,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.1.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.0/dsh-blupy-1.1.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.1.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.1.1/dsh-blupy-1.1.1.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 

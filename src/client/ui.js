@@ -359,17 +359,10 @@ function BlupyFloatingSeat() {
   if (settings.placement !== 'above' || !anchor || !sessionId) return null
   const vw = anchor.viewportW || window.innerWidth
   const vh = anchor.viewportH || window.innerHeight
-  const available = Math.max(320, anchor.width - 12)
-  const width = Math.max(320, Math.min(SIZE_PX[settings.size], available, vw - 16))
-  let left = anchor.left + 10
-  if (settings.overlayAlign === 'right') left = anchor.left + anchor.width - width - 10
-  else if (settings.overlayAlign === 'center') left = anchor.left + (anchor.width - width) / 2
-  left = Math.max(8, Math.min(vw - width - 8, left))
-  const bottom = Math.max(8, vh - anchor.top + 4)
-  const justify = settings.overlayAlign === 'right' ? 'flex-end' : settings.overlayAlign === 'center' ? 'center' : 'flex-start'
+  const layout = computeOverlayLayout({ ...anchor, viewportW: vw, viewportH: vh }, settings)
   return h('div', {
     className: 'bd-floating', lang: forcedLanguage() || undefined,
-    style: { left: `${left}px`, bottom: `${bottom}px`, width: `${width}px`, justifyContent: justify },
+    style: { left: `${layout.left}px`, bottom: `${layout.bottom}px`, width: `${layout.width}px`, justifyContent: layout.justify },
   }, settings.minimized ? h(BlupyRestoreChip) : h(BlupyStage, { sessionId, variant: 'overlay' }))
 }
 
