@@ -35,7 +35,7 @@ O mapeamento é feito **pelo nome da ferramenta e pelo tipo do evento**, nunca p
 
 ### Mais coisas para ver e fazer
 
-- **27 brincadeiras ociosas** — bolhas, espirro, bocejo, alongamento, dancinha, cantarola, peixinho visitante, água-viva, arco-íris no jato, estrela cadente, esconde-esconde, bolha gigante, coceira, pulinhos, pirueta, soluço, hipnose, cochicho, soneca rápida, montinho de bolhas, carinho, aceno e mais. Dá para desligar cada uma e **experimentar qualquer uma na hora** pela aba Animações.
+- **29 brincadeiras ociosas** — bolhas subindo, espirro, bocejo comprido, alongamento, dancinha e cantarola com notas e claves musicais, peixinho visitante, água-viva, arco-íris no jato, estrela cadente, esconde-esconde contando, bolha gigante que estoura, coceira, pulinhos, pirueta com salto e flip de acrobata, soluço, hipnose com relógio de bolso, cochicho com onomatopeias, soneca rápida, montinho de bolhas, carinho, aceno, escovando os dentes, a encenação “Do a barrel roll” com o coelho piloto assustando o Blupy e mais. Dá para desligar cada uma e **experimentar qualquer uma na hora** pela aba Animações.
 - **Prévia sem estorvo** — cada brincadeira tem um botão **Experimentar**. Ao clicar, o guarda-roupa fecha para você ver a animação rodando no palco de verdade; quando ela termina, o painel volta sozinho exatamente onde você parou (mesma aba, rolagem e botão em foco).
 - **Mini-ajudantes** — cada subagente vira um mini Blupy trabalhando no laptop, até o limite escolhido (padrão 5, de 0 a 5). Se chegarem mais do que o limite, aparece um contador com bolinhas orbitando. Quando um mini termina, ele pula, mostra o visto verde e sai; se falhar, aparece um X vermelho.
 - **Barra inferior organizada** — no modo padrão, os indicadores do DSH (turnos/etapas, tokens, acertos no cache e contexto) ficam juntos à esquerda, alinhados à borda do cartão do compositor e sem texto cortado; o Blupy fica à direita, dentro dos limites desse cartão, com os botões ao lado. Ao minimizar, a pílula “Mostrar Blupy” acompanha o canto direito.
@@ -78,7 +78,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.2.2.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.2.2/dsh-blupy-1.2.2.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.3.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.0/dsh-blupy-1.3.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 
@@ -113,7 +113,7 @@ O Blupy existe porque gostamos da ideia do [busy-clawd](https://github.com/samyi
 | mini para cada subagente, até 5 | sim, com posições próprias e até 5 visíveis |
 | enxame com mais de 5 subagentes | sim, contador e pequenos satélites; não há o mesmo “swarm” visual detalhado do original |
 | fala oi ao ser clicado | sim, no Blupy e nos minis |
-| 27 coisas para fazer enquanto espera | sim, 27 brincadeiras desenhadas em código |
+| 29 coisas para fazer enquanto espera | sim, 29 brincadeiras desenhadas em código |
 | dorme depois de alguns minutos parado | sim, tempo configurável (2, 5 ou 10 min, ou nunca) |
 | guarda-roupa com 23 times e cerca de 150 itens | 23 figurinos, 30 acessórios e 8 paletas; tudo editável ao vivo |
 | anúncios/chegadas e figurinos diferentes por sessão | 4 chegadas e figurino por horário (dia/noite); não usa pasta/repositório para escolher roupa |
@@ -143,7 +143,7 @@ O GIF do topo é renderizado pelo próprio motor do Blupy: `node scripts/render-
 | `index.js` | Host: projeção de atividade por sessão, classificação de ferramentas/erros, long-poll autenticado em `/api/dsh-blupy/pet` e `/health` |
 | `src/client/art.js` | primitivas de pixel art, baleinha, 30 acessórios, props e telas |
 | `src/client/engine.js` | estado (ociosidade, sono, minis, transições, clique, preferências) |
-| `src/client/scenes-a.js`, `scenes-b.js`, `gags.js` | direção das cenas de trabalho, one-shots, chegadas e 27 brincadeiras |
+| `src/client/scenes-a.js`, `scenes-b.js`, `gags.js` | direção das cenas de trabalho, one-shots, chegadas e 29 brincadeiras |
 | `src/client/ui.js` | ponte de telemetria, store do guarda-roupa e componentes React das duas slots |
 | `src/client/data.js`, `i18n.js`, `styles.js` | catálogo, textos pt/en e estilos com tokens do DSH |
 | `tests/` | testes com `node:test`; o renderizador usa um canvas falso para exercitar todas as cenas |

@@ -66,7 +66,7 @@ const PT = {
   'gag.estrela': 'Pedido para estrela cadente', 'gag.esconde': 'Esconde-esconde', 'gag.espreguica': 'Espreguiçadeira', 'gag.bolha_gigante': 'Bolha gigante',
   'gag.coceira': 'Coceira na barbatana', 'gag.pulinhos': 'Pulinhos', 'gag.piruetas': 'Pirueta', 'gag.soluco': 'Soluço',
   'gag.hipnose': 'Hipnotizado', 'gag.cochicho': 'Cochichando sozinho', 'gag.soninho': 'Soneca rápida', 'gag.montinho': 'Montinho de bolhas',
-  'gag.carinho': 'Carinho na cabeça', 'gag.arruma': 'Ajeitando o figurino', 'gag.aceno': 'Acenando para você',
+  'gag.carinho': 'Carinho na cabeça', 'gag.arruma': 'Ajeitando o figurino', 'gag.aceno': 'Acenando para você', 'gag.escovar_dentes': 'Escovando os dentes', 'gag.do_a_barrel_roll': 'Do a barrel roll',
   'gag.pirueta': 'Pirueta',
   'status.idle': 'descansando por aqui', 'status.sleep': 'tirando uma sonequinha', 'status.gag': 'se distraindo um pouco',
   'status.done': 'comemorando o trabalho concluído', 'status.greet': 'dizendo oi', 'status.arrive': 'chegando com estilo',
@@ -163,7 +163,7 @@ const EN_OVERRIDE = {
   'gag.estrela': 'Wishing on a shooting star', 'gag.esconde': 'Peekaboo', 'gag.espreguica': 'Lounging about', 'gag.bolha_gigante': 'Giant bubble',
   'gag.coceira': 'Itchy flipper', 'gag.pulinhos': 'Little hops', 'gag.piruetas': 'Twirl', 'gag.pirueta': 'Twirl', 'gag.soluco': 'Hiccups',
   'gag.hipnose': 'Mesmerised', 'gag.cochicho': 'Whispering to himself', 'gag.soninho': 'Quick catnap', 'gag.montinho': 'Bubble pile',
-  'gag.carinho': 'Head pats', 'gag.arruma': 'Tidying his outfit', 'gag.aceno': 'Waving at you',
+  'gag.carinho': 'Head pats', 'gag.arruma': 'Tidying his outfit', 'gag.aceno': 'Waving at you', 'gag.escovar_dentes': 'Brushing his teeth', 'gag.do_a_barrel_roll': 'Do a barrel roll',
 }
 
 // All keys in both dictionaries; every non-overridden name stays as written.

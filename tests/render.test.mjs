@@ -33,13 +33,13 @@ function makeEngine(settings = {}, start = 1_000_000) {
   return { engine, now, canvas }
 }
 
-test('manifest data: 23 outfits, 30 accessories, 27 idle tricks', () => {
+test('manifest data: 23 outfits, 30 accessories, 29 idle tricks', () => {
   assert.equal(PRESETS.length, 23)
   assert.equal(HAT_LIST.length + FACE_LIST.length + BODY_LIST.length, 30)
-  assert.equal(IDLES.length, 27)
+  assert.equal(IDLES.length, 29)
   assert.equal(PALETTE_LIST.length, 8)
   assert.equal(WORK_ANIMS.length, 18)
-  assert.equal(new Set(IDLES.map(i => i.id)).size, 27)
+  assert.equal(new Set(IDLES.map(i => i.id)).size, 29)
   for (const size of Object.values(SIZE_PX)) assert.ok(size >= 672)
 })
 

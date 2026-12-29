@@ -33,7 +33,7 @@ Tools are mapped **by tool name and event type**, never by their contents. Unkno
 
 ### More to see and do
 
-- **27 idle tricks** — bubbles, sneeze, yawn, stretch, dance, humming, visiting fish, jellyfish, rainbow spout, shooting star, peekaboo, giant bubble, itchy flipper, hops, twirl, hiccups, mesmerised, whispering, quick nap, bubble pile, head pat, wave and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
+- **29 idle tricks** — rising bubbles, sneeze, a big stretchy yawn, stretching, dancing and humming with real music notes and clefs, visiting fish, jellyfish, rainbow spout, shooting star, counting peekaboo, a giant bubble that pops, itchy flipper, hops, an acrobatic leap-and-flip pirouette, hiccups, pocket-watch hypnosis, whispering with nonsense onomatopoeia, quick nap, bubble pile, head pat, wave, brushing his teeth, the “Do a barrel roll” skit where the pilot rabbit startles Blupy and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
 - **Unobstructed previews** — every trick has a **Try it** button. Clicking it closes the wardrobe so you can watch the animation on the real stage; when it finishes, the panel comes back exactly where you left it (same tab, scroll position and focused button).
 - **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). More than the limit adds a counter with orbiting dots. A finished mini hops, shows a green check and leaves; failures show a red X.
 - **Tidy bottom bar** — in the default mode, the DSH readings (turns/steps, speed, tokens, cache hits and context) sit together on the left, flush with the composer card edge and with no clipped text; Blupy stays on the right inside that same card's bounds, with its buttons beside him. When minimized, the “Show Blupy” pill follows the right corner.
@@ -75,7 +75,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.2.2.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.2.2/dsh-blupy-1.2.2.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.3.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.0/dsh-blupy-1.3.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 
@@ -109,7 +109,7 @@ Blupy exists because we liked the [busy-clawd](https://github.com/samyin999/busy
 | one mini per subagent, up to five | yes, with their own positions, up to five visible |
 | swarm of more than five subagents | yes, a counter and orbiting dots; not the original's detailed swarm screen |
 | says hello when clicked | yes, on Blupy and the minis |
-| 27 things to do while waiting | yes, 27 code-drawn tricks |
+| 29 things to do while waiting | yes, 29 code-drawn tricks |
 | sleeps after a few quiet minutes | yes, configurable (2, 5 or 10 min, or never) |
 | wardrobe with 23 teams and ~150 items | 23 outfits, 30 accessories and 8 palettes, editable live |
 | arrivals and outfits changing by clock/folder | four arrivals and day/night automatic outfit; not folder-based |

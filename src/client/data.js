@@ -82,7 +82,7 @@ const WORK_ANIMS = [
   ['done', 'done'], ['error', 'error'], ['greet', 'greet'], ['arrive', 'arrive'],
 ]
 
-// 27 small things to do while waiting. Durations are in ms.
+// 29 small things to do while waiting. Durations are in ms.
 const IDLES = [
   { id: 'bolhas', dur: 3600 },
   { id: 'espirro', dur: 3000 },
@@ -111,6 +111,8 @@ const IDLES = [
   { id: 'carinho', dur: 3600 },
   { id: 'arruma', dur: 3400 },
   { id: 'aceno', dur: 3400 },
+  { id: 'escovar_dentes', dur: 4800 },
+  { id: 'do_a_barrel_roll', dur: 5600 },
 ]
 
 const DEFAULT_SETTINGS = {

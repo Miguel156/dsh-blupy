@@ -84,6 +84,63 @@ function makePainter(ctx) {
   return g
 }
 
+/* Painter that rotates and uniformly scales every primitive around a pivot.
+ * Rectangles and polygons are re-rasterised as crisp pixels rather than being
+ * blurred by a canvas transform, which keeps Blupy's pixel-art edges sharp
+ * during the full vertical barrel roll in the pirouette. */
+function rotatedPainter(g, cx, cy, angle, scale = 1) {
+  const c = Math.cos(angle), s = Math.sin(angle)
+  const tp = (x, y) => [
+    cx + ((x - cx) * c - (y - cy) * s) * scale,
+    cy + ((x - cx) * s + (y - cy) * c) * scale,
+  ]
+  return {
+    ctx: g.ctx,
+    rect(x, y, w, h, color) {
+      w = Math.round(w); h = Math.round(h)
+      if (w <= 0 || h <= 0) return
+      x = Math.round(x); y = Math.round(y)
+      g.polygon([tp(x, y), tp(x + w, y), tp(x + w, y + h), tp(x, y + h)], color)
+    },
+    ellipse(x, y, rx, ry, color) {
+      if (rx <= 0 || ry <= 0) return
+      const p = tp(x, y)
+      g.rotEllipse(p[0], p[1], rx * scale, ry * scale, angle, color)
+    },
+    rotEllipse(x, y, rx, ry, a, color) {
+      if (rx <= 0 || ry <= 0) return
+      const p = tp(x, y)
+      g.rotEllipse(p[0], p[1], rx * scale, ry * scale, a + angle, color)
+    },
+    ring(x, y, rx, ry, thick, color, from = -Math.PI, to = Math.PI) {
+      if (rx <= 0 || ry <= 0) return
+      const p = tp(x, y)
+      const rX = rx * scale, rY = ry * scale, th = thick * scale
+      const inner = 1 - th / Math.min(rX, rY)
+      if (inner >= 1) return
+      const bound = Math.max(rX, rY) + th + 1
+      const full = from <= -Math.PI && to >= Math.PI
+      for (let py = Math.floor(p[1] - bound); py <= Math.ceil(p[1] + bound); py++) {
+        for (let px = Math.floor(p[0] - bound); px <= Math.ceil(p[0] + bound); px++) {
+          const dx = (px + 0.5 - p[0]) / rX, dy = (py + 0.5 - p[1]) / rY
+          const d = Math.sqrt(dx * dx + dy * dy)
+          if (d > 1 || d < inner) continue
+          if (!full) {
+            const rel = Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle))
+            if (rel < from || rel > to) continue
+          }
+          g.rect(px, py, 1, 1, color)
+        }
+      }
+    },
+    polygon(points, color) { g.polygon(points.map(([x, y]) => tp(x, y)), color) },
+    line(x0, y0, x1, y1, color, thick = 1) {
+      const a = tp(x0, y0), b = tp(x1, y1)
+      g.line(a[0], a[1], b[0], b[1], color, Math.max(1, thick * scale))
+    },
+  }
+}
+
 function clamp01(v) { return Math.max(0, Math.min(1, v)) }
 function easeOut(t) { t = clamp01(t); return 1 - (1 - t) * (1 - t) }
 function easeInOut(t) { t = clamp01(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2 }
@@ -141,6 +198,91 @@ function drawNote(g, x, y, color, kind = 0) {
     g.rect(x + 9, y - 2, 2, 2, color)
     g.rect(x + 10, y - 9, 2, 8, color)
     g.rect(x + 10, y - 9, 7, 2, color)
+  }
+}
+
+/* Tiny 3x5 lowercase font used by speech bubbles. Only the letters needed for
+ * onomatopoeic whispers are included, keeping the generated bitmap small. */
+const PIXEL_FONT = {
+  D: ['###.', '#..#', '#..#', '#..#', '###.'],
+  a: ['.#.', '#.#', '###', '#.#', '#.#'],
+  b: ['##.', '#.#', '##.', '#.#', '##.'],
+  c: ['.##', '#..', '#..', '#..', '.##'],
+  e: ['###', '#..', '##.', '#..', '###'],
+  f: ['###', '#..', '##.', '#..', '#..'],
+  h: ['#.#', '#.#', '###', '#.#', '#.#'],
+  i: ['###', '.#.', '.#.', '.#.', '###'],
+  l: ['#..', '#..', '#..', '#..', '###'],
+  n: ['##.', '#.#', '#.#', '#.#', '#.#'],
+  o: ['.#.', '#.#', '#.#', '#.#', '.#.'],
+  p: ['##.', '#.#', '##.', '#..', '#..'],
+  r: ['##.', '#.#', '##.', '#.#', '#.#'],
+  s: ['.##', '#..', '.#.', '..#', '##.'],
+  t: ['###', '.#.', '.#.', '.#.', '.#.'],
+  u: ['#.#', '#.#', '#.#', '#.#', '.##'],
+  x: ['#.#', '#.#', '.#.', '#.#', '#.#'],
+  z: ['###', '..#', '.#.', '#..', '###'],
+  '-': ['...', '...', '###', '...', '...'],
+  '.': ['.', '.', '.', '.', '#'],
+  '!': ['#', '#', '#', '.', '#'],
+}
+
+function pixelTextWidth(text, scale = 1, tracking = 0) {
+  let w = 0
+  for (const ch of String(text)) {
+    const rows = PIXEL_FONT[ch]
+    if (ch === ' ') { w += 3 * scale + tracking; continue }
+    if (!rows) { w += 4 * scale + tracking; continue }
+    w += (rows[0].length + 1) * scale + tracking
+  }
+  return Math.max(0, w - scale - tracking)
+}
+
+function drawPixelText(g, text, x, y, color, scale = 1, tracking = 0) {
+  let cx = x
+  for (const ch of String(text)) {
+    if (ch === ' ') { cx += 3 * scale + tracking; continue }
+    const rows = PIXEL_FONT[ch]
+    if (!rows) { cx += 4 * scale + tracking; continue }
+    const w = rows[0].length
+    for (let r = 0; r < rows.length; r++) for (let c = 0; c < w; c++) {
+      if (rows[r][c] === '#') g.rect(cx + c * scale, y + r * scale, scale, scale, color)
+    }
+    cx += (w + 1) * scale + tracking
+  }
+  return cx - x - scale - tracking
+}
+
+/* Hand-tuned pixel notation: readable at the 448x60 canvas resolution. */
+const MUSIC_GLYPHS = {
+  quarter: [
+    '...#', '...#', '...#', '...#', '...#', '...#', '...#', '...#', '...#', '..##', '.###', '####', '.###',
+  ],
+  eighth: [
+    '...#...', '...##..', '...###.', '...#..#', '...#..#', '...#..#', '...#..#', '...#...', '...#...', '..##...', '.###...', '####...', '.###...',
+  ],
+  beamed: [
+    '...#.......', '...#####...', '...#...####', '...#......#', '...#......#', '...#......#', '...#......#', '...#......#', '...#......#', '..##......#', '.###......#', '####...####', '.###...####', '.......###.', '.......###.',
+  ],
+  sixteenth: [
+    '...#########', '...#########', '...#.......#', '...#########', '...#########', '...#.......#', '...#.......#', '...#.......#', '...#.......#', '..##.....###', '.###....####', '####....####', '.###....###.',
+  ],
+  treble: [
+    '...###..', '...#.#..', '...#.#..', '...#.#..', '....#...', '..##....', '.##.#...', '##..#...', '#..####.', '#..##.##', '#.#.#..#', '#...#..#', '#....#.#', '.###.##.', '....##..', '.....#..', '..##.#..', '..####..',
+  ],
+  bass: [
+    '..####.....', '##...##....', '##....##.##', '#.....##.##', '###....#...', '####..##...', '.##...##.##', '......#..##', '.....##....', '...###.....', '####.......',
+  ],
+  half: [
+    '.......#.', '.......#.', '.......#.', '.......#.', '.......#.', '.......#.', '.......#.', '.......#.', '..######.', '.#.....#.', '#......#.', '#......#.', '.#.....#.', '..#####..',
+  ],
+}
+
+function drawMusicGlyph(g, kind, x, y, color, scale = 1) {
+  const rows = MUSIC_GLYPHS[kind] || MUSIC_GLYPHS.eighth
+  const px = Math.round(x), py = Math.round(y)
+  for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) {
+    if (rows[r][c] === '#') g.rect(px + c * scale, py + r * scale, scale, scale, color)
   }
 }
 
@@ -587,11 +729,24 @@ function drawEyes(g, x, cy, rx, ry, style, pal, lookX = 0, lookY = 0) {
       drawSpark(g, x + ex + 1, ey - 1, big ? 1 : 0, C.yellow)
     }
   } else if (style === 'swirl') {
+    const spiral = [
+      '..#####..',
+      '.#.....#.',
+      '#..###..#',
+      '#.#...#.#',
+      '#.#.#.#.#',
+      '#.#..##.#',
+      '#.#.....#',
+      '.#.....#.',
+      '..#####..',
+    ]
     for (const side of [-1, 1]) {
       const cx = x + side * ex
-      g.ellipse(cx, ey, rx * 0.16, ry * 0.23, C.white)
-      g.ring(cx, ey, rx * 0.145, ry * 0.215, 1.1, eye)
-      g.ellipse(cx + side * 0.4, ey, rx * 0.05, ry * 0.07, eye)
+      g.ellipse(cx, ey, rx * 0.30, ry * 0.31, C.white)
+      const sx = Math.round(cx) - 4, sy = Math.round(ey) - 4
+      for (let r = 0; r < spiral.length; r++) for (let c = 0; c < spiral[r].length; c++) {
+        if (spiral[r][c] === '#') g.rect(sx + c, sy + r, 1, 1, eye)
+      }
     }
   } else if (style === 'heart') {
     for (const side of [-1, 1]) {
@@ -664,17 +819,26 @@ function drawMouth(g, x, cy, rx, ry, style) {
 function flipperGeom(side, mode, cx, cy, rx, ry, phase) {
   const dir = side
   let ox = rx * 0.95, oy = ry * 0.35, frx = rx * 0.27, fry = ry * 0.40
+  let angle = 0
   if (mode === 'up') { ox = rx * 1.02; oy = -ry * 0.08 + Math.sin(phase * 6) * 0.8; frx = rx * 0.24; fry = ry * 0.50 }
   else if (mode === 'wave') { ox = rx * 1.08; oy = -ry * 0.12 + Math.sin(phase * 10) * 1.6; frx = rx * 0.24; fry = ry * 0.50 }
   else if (mode === 'mid') { ox = rx * 1.08; oy = ry * 0.12; frx = rx * 0.30; fry = ry * 0.32 }
-  else if (mode === 'cover') { ox = rx * 0.42; oy = -ry * 0.13; frx = rx * 0.30; fry = ry * 0.33 }
+  else if (mode === 'cover') { ox = rx * 0.395; oy = ry * 0.08; frx = rx * 0.41; fry = ry * 0.56 }
   else if (mode === 'cheek') { ox = rx * 0.86; oy = ry * 0.10 + Math.sin(phase * 18) * 0.7; frx = rx * 0.25; fry = ry * 0.30 }
   else if (mode === 'head') { ox = rx * 0.62; oy = -ry * 0.66; frx = rx * 0.27; fry = ry * 0.29 }
   else if (mode === 'holdL') { ox = rx * 0.98; oy = ry * 0.04; frx = rx * 0.30; fry = ry * 0.33 }
-  return { x: cx + dir * ox, y: cy + oy, rx: frx, ry: fry }
+  else if (mode === 'stretchBack') { ox = rx * 1.72; oy = ry * 0.22; frx = rx * 0.21; fry = ry * 0.62; angle = 1.38 }
+  else if (mode === 'nearMouth') { ox = rx * 0.60; oy = ry * 0.30; frx = rx * 0.20; fry = ry * 0.30; angle = -dir * 0.70 }
+  return { x: cx + dir * ox, y: cy + oy, rx: frx, ry: fry, angle }
 }
 
 function drawFlipper(g, geom, pal) {
+  if (geom.angle) {
+    g.rotEllipse(geom.x, geom.y, geom.rx + 1.1, geom.ry + 1.2, geom.angle, C.ink)
+    g.rotEllipse(geom.x, geom.y, geom.rx, geom.ry, geom.angle, pal.fin)
+    g.rotEllipse(geom.x - geom.rx * 0.18, geom.y - geom.ry * 0.2, geom.rx * 0.58, geom.ry * 0.56, geom.angle, pal.light)
+    return
+  }
   g.ellipse(geom.x, geom.y, geom.rx + 1.1, geom.ry + 1.2, C.ink)
   g.ellipse(geom.x, geom.y, geom.rx, geom.ry, pal.fin)
   g.ellipse(geom.x - geom.rx * 0.18, geom.y - geom.ry * 0.2, geom.rx * 0.58, geom.ry * 0.56, pal.light)
@@ -721,6 +885,9 @@ function paintBlupy(g, x, y, r, o = {}) {
   const phase = o.phase ?? 0
   const hat = o.hat ?? 'none', face = o.face ?? 'none', body = o.body ?? 'none'
   const accessoriesOn = o.accessoriesOn !== false
+  const back = !!o.back
+  const turn = o.turn ?? 0
+  const fx = x + turn * rx * 0.30
 
   if (accessoriesOn) drawBackAccessory(g, body, x, cy, rx, ry, phase)
   drawTail(g, x, y, rx, ry, pal, phase)
@@ -732,16 +899,18 @@ function paintBlupy(g, x, y, r, o = {}) {
   // soft top highlight
   g.ellipse(x - rx * 0.46, cy - ry * 0.55, rx * 0.30, ry * 0.16, pal.light)
   g.ellipse(x - rx * 0.58, cy - ry * 0.57, rx * 0.12, ry * 0.06, 'rgba(255,255,255,0.34)')
-  // belly
-  g.ellipse(x - rx * 0.03, cy + ry * 0.44, rx * 0.57, ry * 0.48, pal.belly)
-  g.ellipse(x - rx * 0.29, cy + ry * 0.26, rx * 0.16, ry * 0.10, 'rgba(255,255,255,0.72)')
-  const groove = Math.max(1, Math.round(r * 0.07))
-  g.rect(x - rx * 0.34, cy + ry * 0.38, rx * 0.68, groove, pal.bellyLine)
-  g.rect(x - rx * 0.27, cy + ry * 0.56, rx * 0.54, groove, pal.bellyLine)
-  g.rect(x - rx * 0.18, cy + ry * 0.72, rx * 0.36, groove, pal.bellyShade)
-  // blush
-  g.ellipse(x - rx * 0.62, cy + ry * 0.25, rx * 0.15, ry * 0.075, pal.blush)
-  g.ellipse(x + rx * 0.62, cy + ry * 0.25, rx * 0.15, ry * 0.075, pal.blush)
+  if (!back) {
+    // belly
+    g.ellipse(x - rx * 0.03, cy + ry * 0.44, rx * 0.57, ry * 0.48, pal.belly)
+    g.ellipse(x - rx * 0.29, cy + ry * 0.26, rx * 0.16, ry * 0.10, 'rgba(255,255,255,0.72)')
+    const groove = Math.max(1, Math.round(r * 0.07))
+    g.rect(x - rx * 0.34, cy + ry * 0.38, rx * 0.68, groove, pal.bellyLine)
+    g.rect(x - rx * 0.27, cy + ry * 0.56, rx * 0.54, groove, pal.bellyLine)
+    g.rect(x - rx * 0.18, cy + ry * 0.72, rx * 0.36, groove, pal.bellyShade)
+    // blush
+    g.ellipse(x - rx * 0.62, cy + ry * 0.25, rx * 0.15, ry * 0.075, pal.blush)
+    g.ellipse(x + rx * 0.62, cy + ry * 0.25, rx * 0.15, ry * 0.075, pal.blush)
+  }
   // blowhole
   g.ellipse(x + rx * 0.02, cy - ry * 0.84, rx * 0.14, ry * 0.065, pal.dark)
   g.ellipse(x + rx * 0.02, cy - ry * 0.84, rx * 0.08, ry * 0.035, C.ink)
@@ -753,20 +922,24 @@ function paintBlupy(g, x, y, r, o = {}) {
   if (armL !== 'none') drawFlipper(g, flipperGeom(-1, armL, x, cy, rx, ry, phase), pal)
   if (armR !== 'none') drawFlipper(g, flipperGeom(1, armR, x, cy, rx, ry, phase), pal)
 
-  // face
-  if (o.blink) drawEyes(g, x, cy, rx, ry, 'blink', pal, o.lookX ?? 0, o.lookY ?? 0)
-  else drawEyes(g, x, cy, rx, ry, o.eye || 'normal', pal, o.lookX ?? 0, o.lookY ?? 0)
-  drawMouth(g, x, cy, rx, ry, o.mouth || 'smile')
-
-  if (o.coverEyes) {
-    drawFlipper(g, flipperGeom(-1, 'cover', x, cy, rx, ry, phase), pal)
-    drawFlipper(g, flipperGeom(1, 'cover', x, cy, rx, ry, phase), pal)
+  // face (hidden while showing the back of the head in the pirouette)
+  if (!back) {
+    if (o.blink) drawEyes(g, fx, cy, rx, ry, 'blink', pal, o.lookX ?? 0, o.lookY ?? 0)
+    else drawEyes(g, fx, cy, rx, ry, o.eye || 'normal', pal, o.lookX ?? 0, o.lookY ?? 0)
+    drawMouth(g, fx, cy, rx, ry, o.mouth || 'smile')
   }
 
   if (accessoriesOn) {
-    drawFaceAccessory(g, face, x, cy, rx, ry)
-    drawHat(g, hat, x, cy, rx, ry, phase)
-    if (body === 'star') drawStarCompanion(g, x, cy, rx, ry, phase)
+    if (!back) drawFaceAccessory(g, face, fx, cy, rx, ry)
+    const ax = x + turn * rx * 0.08
+    drawHat(g, hat, ax, cy, rx, ry, phase)
+    if (body === 'star') drawStarCompanion(g, ax, cy, rx, ry, phase)
+  }
+  // Both flippers close over the whole face (peekaboo/counting), hiding even
+  // glasses or a visor until he peeks again.
+  if (o.coverEyes) {
+    drawFlipper(g, flipperGeom(-1, 'cover', x, cy, rx, ry, phase), pal)
+    drawFlipper(g, flipperGeom(1, 'cover', x, cy, rx, ry, phase), pal)
   }
 }
 
@@ -879,6 +1052,22 @@ function drawCodePage(g, x, y, phase, editing = false) {
     g.rect(x + w / 2 + 6, y + 11, 13, 2, t < 1 ? C.green : C.gold)
     g.rect(x + w / 2 + 5, y + 17, 20, 2, C.gold)
   }
+}
+
+function paintRoundRect(g, x, y, w, h, radius, color) {
+  g.rect(x + radius, y, w - 2 * radius, h, color)
+  g.rect(x, y + radius, w, h - 2 * radius, color)
+}
+
+/* Rectangular dialogue bubble with a pixel-stepped outline and a tail on its
+ * lower-left side, pointing toward the speaker. (x, y) is the top-left. */
+function drawSpeechBubble(g, x, y, w, h, tipX, tipY, tailDx = 14, fill = C.cloud, outline = C.ink) {
+  const r = 4
+  const baseX = x + tailDx
+  g.polygon([[baseX - 6, y + h - 6], [baseX + 5, y + h - 6], [tipX, tipY]], outline)
+  paintRoundRect(g, x, y, w, h, r, outline)
+  paintRoundRect(g, x + 1, y + 1, w - 2, h - 2, r, fill)
+  g.polygon([[baseX - 4, y + h - 5], [baseX + 3, y + h - 5], [tipX + 1.3, tipY - 1.2]], fill)
 }
 
 function drawThoughtBubble(g, x, y, r, t, dots = 3, color = C.cloud, side = 'right') {
