@@ -84,8 +84,8 @@ function drawComputer(g, x, y, phase) {
 // The computer scene is composed around the centre of the canvas. Moving both
 // the mascot and the monitor inward keeps him right beside the screen instead
 // of leaving a wide empty gap in the middle of the strip.
-const COMPUTER_PET_X = 194
-const COMPUTER_MONITOR_DX = 90
+const COMPUTER_PET_X = 204
+const COMPUTER_MONITOR_DX = 70
 const COMPUTER_BUBBLE_SIDE = 'left'
 
 function drawNote(g, x, y, phase, scale = 1) {

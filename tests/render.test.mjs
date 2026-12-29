@@ -129,11 +129,12 @@ test('left and centre overlay alignments keep their previous bottom placement', 
 })
 
 test('computer scene brings the mascot beside the monitor and keeps bubbles on the left', () => {
-  // Was x=172 with monitor at +134; the new composition tightens both sides.
-  assert.ok(COMPUTER_MONITOR_DX < 134)
-  assert.ok(COMPUTER_MONITOR_DX >= 80)
-  assert.ok(COMPUTER_PET_X > 172)
-  assert.equal(COMPUTER_PET_X + COMPUTER_MONITOR_DX, 284)
+  // Was 172+134, then 194+90; v1.3.1 brings both inward again so the mascot
+  // sits right beside the screen instead of leaving a wide empty gap.
+  assert.ok(COMPUTER_MONITOR_DX < 90)
+  assert.ok(COMPUTER_MONITOR_DX >= 60)
+  assert.ok(COMPUTER_PET_X > 194)
+  assert.equal(COMPUTER_PET_X + COMPUTER_MONITOR_DX, 274)
   assert.equal(COMPUTER_BUBBLE_SIDE, 'left')
   // Thought-bubble mirroring: left-side centres are the horizontal reflection of right-side ones around the anchor.
   const rightXs = [], leftXs = []

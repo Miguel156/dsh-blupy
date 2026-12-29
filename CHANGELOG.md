@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 — 2026-12-29
+
+- **Cena de computador mais aconchegante:** o Blupy agora fica bem ao lado do monitor durante o trabalho no computador. O mascote avança alguns pixels para a direita e a telinha vem um pouco para a esquerda, reduzindo a folga entre a estrela/nadadeira e o monitor de cerca de 26 px para apenas 5–8 px lógicos ao longo de toda a animação. O mouse continua junto à nadadeira direita e o balão de pensamento permanece à esquerda, sem colisões ou cortes.
+
 ## 1.3.0 — 2026-12-28
 
 - **Soltando bolhas:** as bolhas agora saem em fluxo contínuo da região da boca, sobem em duas correntes com deriva suave, crescem um pouco, ganham balanço e bolhinhas satélites, e desaparecem no topo. O mascote acompanha o movimento olhando para cima.

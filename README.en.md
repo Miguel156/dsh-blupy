@@ -75,7 +75,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.3.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.0/dsh-blupy-1.3.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.3.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.1/dsh-blupy-1.3.1.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 

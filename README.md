@@ -78,7 +78,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.3.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.0/dsh-blupy-1.3.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.3.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.1/dsh-blupy-1.3.1.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 
