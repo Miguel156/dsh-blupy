@@ -8,11 +8,11 @@ import vm from 'node:vm'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const files = ['data.js', 'art.js', 'engine.js', 'scenes-a.js', 'scenes-b.js', 'gags.js', 'i18n.js', 'styles.js']
 const code = files.map(f => readFileSync(resolve(root, 'src/client', f), 'utf8')).join('\n') +
-  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, PALETTES, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble };'
+  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, PALETTES, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, COMMAND_PET_X, COMMAND_TERMINAL_DX, drawThoughtBubble };'
 const sandbox = { console, setTimeout, clearTimeout, Math, Date }
 vm.createContext(sandbox)
 vm.runInContext(code, sandbox)
-const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, drawThoughtBubble } = sandbox.__api
+const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, COMMAND_PET_X, COMMAND_TERMINAL_DX, drawThoughtBubble } = sandbox.__api
 
 function mockCanvas() {
   const calls = { fill: 0, clear: 0 }
@@ -147,6 +147,19 @@ test('computer scene brings the mascot beside the monitor and keeps bubbles on t
   const defaultXs = []
   drawThoughtBubble(recorder(defaultXs), 100, 20, 15, 1, 3, '#fff')
   assert.deepEqual(defaultXs, rightXs)
+})
+
+test('command scene keeps the typing mascot, keyboard and star right beside the terminal', () => {
+  // Was mascot/keyboard at x=170 with the terminal at +140: an 84px gap
+  // between the star/companion and the screen. v1.3.2 closes that gap.
+  assert.equal(COMMAND_PET_X, 192)
+  assert.equal(COMMAND_TERMINAL_DX, 62)
+  // Terminal frame starts at its centre - 22; the star reaches at most +34
+  // from the pet centre while it sways. Leave a few pixels of breathing room.
+  const terminalLeft = COMMAND_PET_X + COMMAND_TERMINAL_DX - 22
+  const starRight = COMMAND_PET_X + 34
+  assert.ok(terminalLeft - starRight >= 5)
+  assert.ok(terminalLeft - starRight <= 8)
 })
 
 test('docked layout gives the DSH readings the full row and pins Blupy to the right', () => {

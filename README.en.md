@@ -75,7 +75,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.3.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.1/dsh-blupy-1.3.1.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.3.2.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.2/dsh-blupy-1.3.2.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 
@@ -127,7 +127,7 @@ No external dependencies; Node 24+ is enough.
 
 ```sh
 node scripts/build-client.mjs     # regenerate client.js from src/client/*.js
-node --test tests/*.test.mjs      # 30 tests: Host, privacy, long-poll, rendering, state, preview and layout
+node --test tests/*.test.mjs      # 31 tests: Host, privacy, long-poll, rendering, state, preview and layout
 ```
 
 `client.js` is one artifact in DSH's `window.__ModuleLoader__` format, concatenated from `src/client/`. Edit the sources and run the build; do not edit `client.js` by hand. Host code is `index.js`; locale metadata is in `locale/`; live-UI screenshots are in `docs/art/`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2 — 2026-12-29
+
+- **Cena de comando mais junto do terminal:** durante a execução de comandos, o Blupy e o teclado agora ficam colados à telinha do terminal em vez de separados por um vazio enorme. O conjunto mascote/teclado avançou de x=170 para x=192 e o terminal veio de +140 para +62 px em relação ao mascote (centro em 254). Com isso, a folga entre a estrela/nadadeira e a borda do terminal caiu de cerca de 84–88 px para apenas 6–10 px lógicos ao longo de toda a animação. O teclado continua sob as nadadeiras, a faísca verde-menta pisca dentro da telinha e nada se sobrepõe. A suíte ganhou um teste de regressão específico para essa composição (agora são 31 testes automáticos).
+
 ## 1.3.1 — 2026-12-29
 
 - **Cena de computador mais aconchegante:** o Blupy agora fica bem ao lado do monitor durante o trabalho no computador. O mascote avança alguns pixels para a direita e a telinha vem um pouco para a esquerda, reduzindo a folga entre a estrela/nadadeira e o monitor de cerca de 26 px para apenas 5–8 px lógicos ao longo de toda a animação. O mouse continua junto à nadadeira direita e o balão de pensamento permanece à esquerda, sem colisões ou cortes.

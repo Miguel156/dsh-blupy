@@ -1829,6 +1829,12 @@ const COMPUTER_PET_X = 204
 const COMPUTER_MONITOR_DX = 70
 const COMPUTER_BUBBLE_SIDE = 'left'
 
+// The command scene pairs the keyboard and the star companion with the
+// terminal on the right. These positions keep the screen right beside the
+// mascot instead of leaving the two clusters stranded at opposite ends.
+const COMMAND_PET_X = 192
+const COMMAND_TERMINAL_DX = 62
+
 function drawNote(g, x, y, phase, scale = 1) {
   const w = 14 * scale, h = 15 * scale
   const rot = Math.sin(phase * 2.6) * 0.08
@@ -2093,12 +2099,13 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'command': {
-      const x = 170
-      drawTerminal(g, x + 140, 43, phase, C.mint)
+      const x = COMMAND_PET_X
+      const terminalX = x + COMMAND_TERMINAL_DX
+      drawTerminal(g, terminalX, 43, phase, C.mint)
       drawKeyboard(g, x, 53, phase, 11)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.013) * 0.8, MAIN_R, { ...a, eye: 'focus', mouth: 'flat', armL: 'mid', armR: 'mid', lookX: 1, phase: phase * 2.1 })
       const k = (now % 1400) / 1400
-      if (k < 0.35) drawSpark(g, x + 150, 18, 1, C.mint, 1 - k * 2.5)
+      if (k < 0.35) drawSpark(g, terminalX + 10, 18, 1, C.mint, 1 - k * 2.5)
       break
     }
     case 'edit': {
