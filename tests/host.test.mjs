@@ -1,6 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { BlupyHub, apply, categorizeTool, classifyFailure, turnOutcome, PROTOCOL, API_ROOT } from '../index.js'
+
+test('manifest targets the DSH 0.4 release line and keeps its bundle/client entries', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.equal(pkg.name, 'dsh-blupy')
+  assert.equal(pkg.version, '1.5.0')
+  assert.equal(pkg.engines.dsh, '^0.4.0-rc.1')
+  assert.equal(pkg.dependencies, undefined)
+  assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
+  assert.equal(pkg.dsh.client.platform, 'web')
+  assert.equal(pkg.dsh.client.immediately, true)
+  assert.deepEqual([...pkg.dsh.client.inject], ['@deepseek-ai/dsh-client-ui-conversation'])
+  assert.equal(pkg.exports['./client'], './client.js')
+})
 
 test('tool names map to mascot activities without arguments', () => {
   assert.equal(categorizeTool('pwsh'), 'command')
@@ -132,6 +146,11 @@ test('scoped Host events are registered with global delivery', () => {
     assert.equal(listeners.get(name)?.options?.global, true, `${name} must be global`)
   }
   assert.deepEqual(routes.map(r => r.path).sort(), [`${API_ROOT}/health`, `${API_ROOT}/pet`].sort())
+  for (const route of routes) {
+    assert.deepEqual([...route.methods], ['GET'])
+    assert.equal(route.requestBody, 'buffered')
+    assert.equal(typeof route.fetch, 'function')
+  }
   assert.equal(routes.find(r => r.path.endsWith('/pet')).methods[0], 'GET')
   // Drive the registered stream listener and prove reasoning/reply phases emit.
   const stream = listeners.get('agent/assistant-stream').fn

@@ -1,6 +1,6 @@
 {
   "name": "dsh-blupy",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Blupy: uma baleinha azul em pixel art inspirada na DeepSeek para o DeepSeek Harness, com animações que acompanham o trabalho do agente. Inspired by busy-clawd, not a copy.",
   "private": false,
   "type": "module",
@@ -10,7 +10,7 @@
   "homepage": "https://github.com/Miguel156/dsh-blupy#readme",
   "bugs": { "url": "https://github.com/Miguel156/dsh-blupy/issues" },
   "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "mascot", "pixel-art", "desktop-pet", "blupy"],
-  "engines": { "dsh": "^0.3.0-rc.3", "node": ">=20" },
+  "engines": { "dsh": "^0.4.0-rc.1", "node": ">=20" },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

@@ -6,7 +6,7 @@
 
 **Blupy é um bonequinho baleinha azul em pixel art para o DeepSeek Harness (DSH).** Ele mora na faixa abaixo do compositor e encena o que o agente está fazendo — pensa, roda comandos, edita código, lê, navega, escreve respostas, comemora, dorme, brinca enquanto espera e acompanha os subagentes como mini-ajudantes. Inspirado nas ideias do [busy-clawd](https://github.com/samyin999/busy-clawd), é um projeto independente e **não uma cópia**: código e arte são originais, e o personagem não é o Clawd nem usa a marca da Anthropic.
 
-[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.3-4d6bfe)](package.json) [![Testes](https://img.shields.io/badge/testes-34%20passando-2bbb8a)](tests) [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-88a8ff)](LICENSE) [![Rede](https://img.shields.io/badge/rede-nenhuma%20requisi%C3%A7%C3%A3o%20externa-7a869d)](#privacidade-e-permiss%C3%B5es)
+[![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.1-4d6bfe)](package.json) [![Testes](https://img.shields.io/badge/testes-35%20passando-2bbb8a)](tests) [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-88a8ff)](LICENSE) [![Rede](https://img.shields.io/badge/rede-nenhuma%20requisi%C3%A7%C3%A3o%20externa-7a869d)](#privacidade-e-permiss%C3%B5es)
 
 > Projeto de fã, não afiliado nem endossado pela DeepSeek ou pela Anthropic. DeepSeek e DeepSeek Harness são marcas de seus donos. O Blupy é um personagem original; o busy-clawd foi inspiração conceitual.
 
@@ -78,7 +78,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.4.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.4.1/dsh-blupy-1.4.1.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.5.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.5.0/dsh-blupy-1.5.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 
@@ -92,7 +92,7 @@ Depois, em **Plugins → Adicionar plugin**, escolha a pasta local. O pacote nã
 
 ### Requisitos
 
-- **DeepSeek Harness `^0.3.0-rc.3`** no perfil Web/Desktop. Desenvolvido e verificado no DSH `0.3.0-rc.3` Desktop do Windows 11. No perfil desktop, a rota usa `ctx.connection.fetch`, que funciona tanto no navegador quanto no Electron.
+- **DeepSeek Harness `^0.4.0-rc.1`** no perfil Web/Desktop. A v1.5.0 foi verificada no DSH `0.4.0-rc.1` com o CLI empacotado no Windows 11: composição do bundle, inicialização do servidor Web, rota de saúde e long-poll do mascote, além do artefato do Cliente no grafo de boot. A rota usa `ctx.connection.fetch`, compatível com navegador e Electron. Para DSH 0.3, use a v1.4.1.
 - Nenhum Node/pnpm em tempo de execução é necessário para usar o plugin.
 
 ## Privacidade e permissões
@@ -123,7 +123,7 @@ O Blupy existe porque gostamos da ideia do [busy-clawd](https://github.com/samyi
 | versão para terminal (TUI) | **não** — o Blupy vive apenas na interface Web/Desktop do DSH |
 | cosméticos e animações personalizados por Claude | não é possível criar arquivos de animação pelo agente |
 
-Também não há encenação específica para compactação de conversa, porque o DSH `0.3.0-rc.3` não expõe um evento público de início/fim de compactação ao plugin; e “sem cota” só aparece quando o DSH relata um erro dessa classe. Veja o código do Host para confirmar exatamente o que é observado.
+Também não há encenação específica para compactação de conversa, porque o DSH `0.4.0-rc.1` não expõe um evento público de início/fim de compactação ao plugin; e “sem cota” só aparece quando o DSH relata um erro dessa classe. Veja o código do Host para confirmar exatamente o que é observado.
 
 ## Desenvolvimento
 
@@ -131,7 +131,7 @@ Sem dependências externas. Precisa apenas de Node 24+ para compilar/testar.
 
 ```sh
 node scripts/build-client.mjs     # gera client.js a partir de src/client/*.js
-node --test tests/*.test.mjs      # 34 testes: Host, privacidade, long-poll, desenho, estado, prévia e layout
+node --test tests/*.test.mjs      # 35 testes: Host, privacidade, long-poll, desenho, estado, prévia e layout
 ```
 
 O `client.js` é um único artefato no formato do `window.__ModuleLoader__` do DSH, gerado por concatenação dos fontes em `src/client/`. Edite os fontes e rode o build; não edite `client.js` à mão.
