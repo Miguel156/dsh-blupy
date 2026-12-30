@@ -674,6 +674,67 @@ function drawStarCompanion(g, cx, cy, rx, ry, phase) {
   }
 }
 
+/* A large, detailed thumbs-up in the mini's own palette. The icy highlight on
+ * the thumb uses the belly colour, the body of the hand uses the light flipper
+ * tone, the deeper cobalt shadows use the body colour, and near-black navy
+ * creases keep the four folded fingers unmistakable. The thumb is a real
+ * slender digit: it grows out of the left shoulder of the palm, leans gently
+ * right as it rises, and ends in a rounded tip that curls right. The palm and
+ * the four curled-finger rolls below are unchanged; only the thumb is tall.
+ *
+ * Legend: . transparent  L icy highlight  Y light blue  A cobalt shade
+ *         C strong navy crease (vertical palm/fingers divider + finger folds)
+ * A navy outline is derived around the silhouette automatically. */
+const THUMBS_UP_ART = [
+  '...........LLYY...',
+  '..........LLLYY...',
+  '..........LLLYY...',
+  '.........LLLYY....',
+  '.........LLLYY....',
+  '........LLLYY.....',
+  '........LLLYY.....',
+  '........LLLYA.....',
+  '.......LLLYYA.....',
+  '.......LLLYAA.....',
+  '......LLAAAAA.....',
+  '.....LAAAAAAA.....',
+  '....LLYYACLLLLLLLA',
+  '...LLYYYACLYYYYYYA',
+  '..LLYYYYACYYYYYYYA',
+  '.LLYYYYYACAAAAAAAA',
+  'LLYYYYYYACCCCCCCCC',
+  'LLYYYYYYACLLLLLLLA',
+  'LLYYYYYYACLYYYYYY.',
+  'LLYYYYYYACAAAAAAAA',
+  'LLYYYYYYACCCCCCCCC',
+  'LLYYYYYYACLLLLLLLA',
+  'LLYYYYYYACLYYYYYY.',
+  'LLYYYYYYACAAAAAAAA',
+  'LLYYYYYYACCCCCCCCC',
+  'LLAAAAAAACLLLLLLLA',
+  '.LLAAAAAACLYYYYYY.',
+  '...LLAAAACAAAAA...',
+]
+function drawThumbsUpHand(g, x, y, pal) {
+  const h = THUMBS_UP_ART.length, w = THUMBS_UP_ART[0].length
+  const on = (r, c) => r >= 0 && r < h && c >= 0 && c < w && THUMBS_UP_ART[r][c] !== '.'
+  const tones = { L: pal.belly, Y: pal.light, A: pal.body, C: C.ink }
+  // Same navy outline as Blupy and the mini, derived around the silhouette.
+  for (let r = -1; r <= h; r++) {
+    for (let c = -1; c <= w; c++) {
+      if (on(r, c)) continue
+      if (on(r - 1, c) || on(r + 1, c) || on(r, c - 1) || on(r, c + 1)) g.rect(x + c, y + r, 1, 1, C.ink)
+    }
+  }
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const tone = THUMBS_UP_ART[r][c]
+      if (tone === '.') continue
+      g.rect(x + c, y + r, 1, 1, tones[tone])
+    }
+  }
+}
+
 /* ------------------------------- the whale ------------------------------- */
 
 function drawEyes(g, x, cy, rx, ry, style, pal, lookX = 0, lookY = 0) {

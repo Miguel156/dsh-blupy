@@ -8,17 +8,17 @@ import vm from 'node:vm'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const files = ['data.js', 'art.js', 'engine.js', 'scenes-a.js', 'scenes-b.js', 'gags.js', 'i18n.js', 'styles.js']
 const code = files.map(f => readFileSync(resolve(root, 'src/client', f), 'utf8')).join('\n') +
-  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, PALETTES, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, COMMAND_PET_X, COMMAND_TERMINAL_DX, drawThoughtBubble };'
+  '\n;globalThis.__api = { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, PALETTES, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, COMMAND_PET_X, COMMAND_TERMINAL_DX, MINI_SLOT_X, MAIN_RIGHT_X, drawThoughtBubble, drawThumbsUpHand };'
 const sandbox = { console, setTimeout, clearTimeout, Math, Date }
 vm.createContext(sandbox)
 vm.runInContext(code, sandbox)
-const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, COMMAND_PET_X, COMMAND_TERMINAL_DX, drawThoughtBubble } = sandbox.__api
+const { BlupyEngine, IDLES, WORK_ANIMS, TOOL_CATS, PRESETS, HAT_LIST, FACE_LIST, BODY_LIST, PALETTE_LIST, SIZE_PX, DOCK_SIZE_PX, PALETTES, MESSAGES, CSS, normalizeSettings, DEFAULT_SETTINGS, computeOverlayLayout, OVERLAY_LAYOUT, COMPUTER_PET_X, COMPUTER_MONITOR_DX, COMPUTER_BUBBLE_SIDE, COMMAND_PET_X, COMMAND_TERMINAL_DX, MINI_SLOT_X, MAIN_RIGHT_X, drawThoughtBubble, drawThumbsUpHand } = sandbox.__api
 
 function mockCanvas() {
-  const calls = { fill: 0, clear: 0 }
+  const calls = { fill: 0, clear: 0, rects: [], record: false }
   const ctx = {
     fillStyle: '#000',
-    fillRect() { calls.fill++ },
+    fillRect(x, y, w, h) { calls.fill++; if (calls.record) calls.rects.push({ x, y, w, h, color: this.fillStyle }) },
     clearRect() { calls.clear++ },
   }
   const canvas = { width: 448, height: 60, getContext: () => ctx, calls }
@@ -160,6 +160,84 @@ test('command scene keeps the typing mascot, keyboard and star right beside the 
   const starRight = COMMAND_PET_X + 34
   assert.ok(terminalLeft - starRight >= 5)
   assert.ok(terminalLeft - starRight <= 8)
+})
+
+test('mini helpers stay on the left, the main star moves right, and at most five are on stage', () => {
+  assert.equal(MINI_SLOT_X.length, 5)
+  assert.equal(new Set(MINI_SLOT_X).size, 5)
+  const ordered = [...MINI_SLOT_X].sort((a, b) => a - b)
+  for (const x of ordered) assert.ok(x > 0 && x < 224, `mini slot ${x} is on the left half`)
+  for (let i = 1; i < ordered.length; i++) assert.ok(ordered[i] - ordered[i - 1] >= 34, 'adjacent minis leave room for their laptops')
+  assert.ok(MAIN_RIGHT_X > 224)
+  assert.equal(normalizeSettings({ maxMinis: 99 }).maxMinis, 5)
+  assert.equal(normalizeSettings({ maxMinis: -3 }).maxMinis, 0)
+
+  const { engine, now } = makeEngine({ maxMinis: 5 }, 7_000_000)
+  engine.transient = null; engine.initialized = true
+  assert.equal(engine.hasMiniOnStage(), false)
+  assert.equal(engine.mainX(192), 192, 'without subagents every scene keeps its usual position')
+  for (let i = 1; i <= 6; i++) engine.addMini('m' + i, now.value)
+  assert.equal(engine.hasMiniOnStage(), true)
+  assert.equal(engine.mainX(192), MAIN_RIGHT_X)
+  const slotted = [...engine.minis.values()].filter(m => m.slot >= 0)
+  assert.equal(slotted.length, 5, 'only five small Blupys get a place on stage')
+  for (const m of slotted) assert.ok(MINI_SLOT_X[m.slot] < 224)
+  assert.equal(engine.findMini('m6').slot, -1)
+  assert.equal(engine.extraMiniCount, 1)
+  assert.equal(engine.visibleMiniCount(), 6)
+  // Hit testing follows the minis to their new left-hand positions.
+  const hit = engine.pokeAt(MINI_SLOT_X[0], 46, { left: 0, top: 0, width: 448, height: 60 })
+  assert.equal(hit.target, 'mini')
+  assert.equal(hit.id, 'm1')
+  // While a finisher is still visible the main star stays on the right in the
+  // guiding pose, even after all minis are already flagged as leaving.
+  for (const m of engine.minis.values()) { m.leaving = true; m.leaveAt = now.value; m.ok = true; m.stopReason = 'completed' }
+  assert.equal(engine.visibleMiniCount(), 0)
+  assert.equal(engine.hasMiniOnStage(), true)
+  assert.equal(engine.mainX(224), MAIN_RIGHT_X)
+  assert.equal(engine.activity(now.value).id, 'agent')
+  now.value += 1251
+  engine.update(now.value)
+  assert.equal(engine.minis.size, 0)
+  assert.equal(engine.hasMiniOnStage(), false)
+  assert.equal(engine.mainX(192), 192)
+})
+
+test('a successful mini gives a clear thumbs-up before leaving; a failed one does not', () => {
+  const pal = PALETTES.cobalt
+  const drawn = []
+  drawThumbsUpHand({ rect(x, y, w, h, color) { drawn.push({ x, y, w, h, color }) } }, 10, 10, pal)
+  assert.ok(drawn.length > 300, 'the large hand is rasterised pixel by pixel')
+  for (const tone of [pal.belly, pal.light, pal.body, '#071735']) assert.ok(drawn.some(r => r.color === tone), 'hand uses Blupy palette tone ' + tone)
+  // The long, slender thumb is bright icy belly colour along its tall shaft.
+  assert.ok(drawn.some(r => r.x === 21 && r.y === 10 && r.color === pal.belly), 'tall rounded thumb highlight')
+  // Three horizontal navy creases divide the four folded fingers, and a
+  // strong vertical navy crease separates them from the palm/thumb.
+  const ink = '#071735'
+  for (const row of [16, 20, 24]) assert.ok(drawn.some(r => r.x === 20 && r.y === 10 + row && r.color === ink), 'strong finger crease row ' + row)
+  assert.ok(drawn.some(r => r.x === 19 && r.y === 22 && r.color === ink), 'strong vertical palm/fingers divider')
+  // Colours come from the active outfit palette, so the hand matches the mini.
+  const aurora = []
+  drawThumbsUpHand({ rect(x, y, w, h, color) { aurora.push(color) } }, 10, 10, PALETTES.aurora)
+  assert.ok(aurora.includes(PALETTES.aurora.belly) && aurora.includes(PALETTES.aurora.light) && aurora.includes(PALETTES.aurora.body))
+  assert.ok(!aurora.includes(pal.belly) && !aurora.includes(pal.light))
+
+  const leaveRects = ok => {
+    const { engine, now, canvas } = makeEngine({ palette: 'cobalt', hat: 'none', face: 'none', body: 'none', motion: 'always' }, 9_000_000)
+    engine.transient = null; engine.initialized = true
+    canvas.calls.record = true
+    const m = engine.addMini('finisher', now.value - 1000)
+    m.leaving = true; m.leaveAt = now.value; m.ok = ok; m.stopReason = ok ? 'completed' : 'error'
+    engine.render(now.value + 250) // 20% through the farewell, still planted
+    return canvas.calls.rects
+  }
+  const good = leaveRects(true), bad = leaveRects(false)
+  // At 20% the large blue hand sits over the raised right flipper. Its icy
+  // top-row thumb highlight at y=19 is unique to the gesture.
+  const highlight = r => r.color === pal.belly && r.y === 19 && r.x >= 213 && r.x <= 214
+  assert.ok(good.some(highlight), 'successful finisher shows the detailed Blupy-coloured thumbs-up')
+  assert.ok(good.some(r => r.color === '#071735' && r.x === 211 && r.y === 31), 'strong vertical divider is drawn over the mini')
+  assert.ok(!bad.some(highlight), 'failed finisher never shows a thumbs-up')
 })
 
 test('docked layout gives the DSH readings the full row and pins Blupy to the right', () => {

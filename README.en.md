@@ -35,7 +35,7 @@ Tools are mapped **by tool name and event type**, never by their contents. Unkno
 
 - **29 idle tricks** — rising bubbles, sneeze, a big stretchy yawn, stretching, dancing and humming with real music notes and clefs, visiting fish, jellyfish, rainbow spout, shooting star, counting peekaboo, a giant bubble that pops, itchy flipper, hops, an acrobatic leap-and-flip pirouette, hiccups, pocket-watch hypnosis, whispering with nonsense onomatopoeia, quick nap, bubble pile, head pat, wave, brushing his teeth, the “Do a barrel roll” skit where the pilot rabbit startles Blupy and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
 - **Unobstructed previews** — every trick has a **Try it** button. Clicking it closes the wardrobe so you can watch the animation on the real stage; when it finishes, the panel comes back exactly where you left it (same tab, scroll position and focused button).
-- **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). More than the limit adds a counter with orbiting dots. A finished mini hops, shows a green check and leaves; failures show a red X.
+- **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). Whenever subagents are on stage, the tiny Blupys line up on the left and the main Blupy moves to the right. A mini that finishes successfully stays by its laptop with the green check, gives a thumbs-up and a proud little bounce, and only then floats away; failures show a red X and leave sadly, without a thumbs-up. More than the limit keeps at most five miniatures on stage and shows a counter with orbiting dots above the left-hand group.
 - **Tidy bottom bar** — in the default mode, the DSH readings (turns/steps, speed, tokens, cache hits and context) sit together on the left, flush with the composer card edge and with no clipped text; Blupy stays on the right inside that same card's bounds, with its buttons beside him. When minimized, the “Show Blupy” pill follows the right corner.
 - **Wardrobe** — open with the **gear button** or **right-click** on Blupy. There are **23 ready-made outfits**, **8 palettes** (Cobalt, Midnight, Aurora, Violet, Coral, Emerald, Solar, Ice) and **30 mix-and-match accessories**: 15 hats, 6 face items, 9 body items. Picking any accessory switches the look to “Custom”.
 - **Blupy’s language** — an explicit choice of **Automatic (DSH language)**, **Português** or **English** in Settings. It switches the wardrobe, buttons, labels and live caption right away, regardless of the DSH interface language.
@@ -75,7 +75,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.3.2.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.3.2/dsh-blupy-1.3.2.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.4.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.4.0/dsh-blupy-1.4.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 
@@ -106,7 +106,7 @@ Blupy exists because we liked the [busy-clawd](https://github.com/samyin999/busy
 | busy-clawd feature | In Blupy |
 | --- | --- |
 | thinks, reads, runs commands, edits, browses, writes, celebrates | yes, each has its own scene |
-| one mini per subagent, up to five | yes, with their own positions, up to five visible |
+| one mini per subagent, up to five | yes, always on the left with up to five visible; the main star moves right while minis are present |
 | swarm of more than five subagents | yes, a counter and orbiting dots; not the original's detailed swarm screen |
 | says hello when clicked | yes, on Blupy and the minis |
 | 29 things to do while waiting | yes, 29 code-drawn tricks |
@@ -127,7 +127,7 @@ No external dependencies; Node 24+ is enough.
 
 ```sh
 node scripts/build-client.mjs     # regenerate client.js from src/client/*.js
-node --test tests/*.test.mjs      # 31 tests: Host, privacy, long-poll, rendering, state, preview and layout
+node --test tests/*.test.mjs      # 33 tests: Host, privacy, long-poll, rendering, state, preview and layout
 ```
 
 `client.js` is one artifact in DSH's `window.__ModuleLoader__` format, concatenated from `src/client/`. Edit the sources and run the build; do not edit `client.js` by hand. Host code is `index.js`; locale metadata is in `locale/`; live-UI screenshots are in `docs/art/`.

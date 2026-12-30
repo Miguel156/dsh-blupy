@@ -35,7 +35,10 @@ function saveSettings(settings) {
   } catch {}
 }
 
-const MINI_SLOT_X = [142, 306, 108, 340, 74]
+// Mini helpers always line up on the left side, nearest the main star first.
+// The main mascot moves to MAIN_RIGHT_X whenever any of them is on stage.
+const MINI_SLOT_X = [200, 164, 128, 92, 56]
+const MAIN_RIGHT_X = 300
 const W = 448, H = 60, BASE_Y = 55, MAIN_R = 15, MINI_R = 6
 
 class BlupyEngine {
@@ -131,12 +134,24 @@ class BlupyEngine {
     // newly available slot, give it one.
     for (const m of this.minis.values()) {
       if (m.leaving || m.slot >= 0) continue
-      const idx = this.slots.findIndex(s => !s)
+      const idx = this.slots.findIndex((s, i) => i < this.settings.maxMinis && !s)
       if (idx >= 0) { m.slot = idx; this.slots[idx] = m.id }
     }
   }
 
   visibleMiniCount() { return [...this.minis.values()].filter(m => !m.leaving).length }
+
+  /** True while at least one mini Blupy is actually drawn on the left. */
+  hasMiniOnStage() {
+    const limit = this.settings.maxMinis
+    for (const m of this.minis.values()) if (m.slot >= 0 && m.slot < limit) return true
+    return false
+  }
+
+  /** Where the main mascot stands: right while mini helpers are on stage. */
+  mainX(defaultX = 224) {
+    return this.hasMiniOnStage() ? MAIN_RIGHT_X : defaultX
+  }
 
   activeTransient(now) {
     const tr = this.transient
@@ -267,7 +282,7 @@ class BlupyEngine {
   addMini(id, startAt = this.now()) {
     let m = this.findMini(id)
     if (m) { m.leaving = false; m.ok = true; return m }
-    const idx = this.slots.findIndex(s => !s)
+    const idx = this.slots.findIndex((s, i) => i < this.settings.maxMinis && !s)
     m = { id, slot: idx, start: startAt, phase: Math.random() * 6, leaving: false, leaveAt: 0, ok: true, greetAt: 0 }
     if (idx >= 0) this.slots[idx] = id
     else this.extraMiniCount++
@@ -376,7 +391,7 @@ class BlupyEngine {
       const id = ['reasoning', 'reply'].includes(this.phase) ? this.phase : 'thinking'
       return { kind: 'work', id: this.animationOn(id) ? id : 'idle' }
     }
-    if (this.visibleMiniCount() > 0) return { kind: 'work', id: 'agent' }
+    if (this.hasMiniOnStage()) return { kind: 'work', id: this.animationOn('agent') ? 'agent' : 'idle' }
     return { kind: 'idle', id: 'idle' }
   }
 

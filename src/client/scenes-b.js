@@ -5,7 +5,7 @@ function drawDone(engine, g, now, pal, tr) {
   const p = clamp01((now - tr.start) / tr.dur)
   const soft = tr.soft === true
   const hop = Math.abs(Math.sin(p * Math.PI * (soft ? 1 : 2))) * (soft ? 3.2 : 7.5)
-  const x = 224
+  const x = engine.mainX(224)
   g.ellipse(x, BASE_Y + 1.5, 17 - hop * 0.4, 2.2 - hop * 0.1, `rgba(81,191,255,${0.14 + hop * 0.025})`)
   if (!soft) {
     drawFireworks(g, x, 31, p)
@@ -37,7 +37,7 @@ function drawGreet(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
   const bounce = Math.abs(Math.sin(p * Math.PI * 2.4)) * (p < 0.86 ? 2.2 : 0)
-  const x = 224
+  const x = engine.mainX(224)
   paintBlupy(g, x, BASE_Y - bounce, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: p > 0.42 && p < 0.62 ? 'wink' : 'happy', mouth: 'happy', armL: 'rest', armR: p < 0.86 ? 'wave' : 'rest', phase: now * 0.003 })
   for (let i = 0; i < 3; i++) {
     const k = clamp01((p - i * 0.13) / 0.62)
@@ -53,11 +53,12 @@ function drawGreet(engine, g, now, pal, tr) {
 function drawStopped(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
-  paintBlupy(g, 224, BASE_Y + Math.sin(p * Math.PI * 2) * 0.5, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: p < 0.5 ? 'normal' : 'blink', mouth: 'flat', armL: 'rest', armR: 'rest', phase: now * 0.0015 })
+  const x = engine.mainX(224)
+  paintBlupy(g, x, BASE_Y + Math.sin(p * Math.PI * 2) * 0.5, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: p < 0.5 ? 'normal' : 'blink', mouth: 'flat', armL: 'rest', armR: 'rest', phase: now * 0.0015 })
   const k = clamp01(p / 0.8)
   g.ctx.globalAlpha = (1 - k) * 0.65
-  g.ellipse(248 + k * 12, 37 - k * 8, 4 + k * 2, 2.4 + k, C.cloud)
-  g.ellipse(243 + k * 12, 38 - k * 6, 2.3 + k, 1.8 + k, C.cloud)
+  g.ellipse(x + 24 + k * 12, 37 - k * 8, 4 + k * 2, 2.4 + k, C.cloud)
+  g.ellipse(x + 19 + k * 12, 38 - k * 6, 2.3 + k, 1.8 + k, C.cloud)
   g.ctx.globalAlpha = 1
 }
 
@@ -65,7 +66,7 @@ function drawError(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
   const failure = tr.failure || 'other'
-  const x = 200
+  const x = engine.mainX(200)
   const a = { pal, hat: settings.hat, face: settings.face, body: settings.body }
   if (failure === 'limit') {
     drawKeyboard(g, x, 55, 0, 13)
@@ -107,7 +108,7 @@ function drawArrive(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
   const v = tr.variant ?? 0
-  const x = 224
+  const x = engine.mainX(224)
   const phase = now * 0.0018
   const a = { pal, hat: settings.hat, face: settings.face, body: settings.body, phase }
   if (v === 0) {

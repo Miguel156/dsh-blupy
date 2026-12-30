@@ -914,6 +914,67 @@ function drawStarCompanion(g, cx, cy, rx, ry, phase) {
   }
 }
 
+/* A large, detailed thumbs-up in the mini's own palette. The icy highlight on
+ * the thumb uses the belly colour, the body of the hand uses the light flipper
+ * tone, the deeper cobalt shadows use the body colour, and near-black navy
+ * creases keep the four folded fingers unmistakable. The thumb is a real
+ * slender digit: it grows out of the left shoulder of the palm, leans gently
+ * right as it rises, and ends in a rounded tip that curls right. The palm and
+ * the four curled-finger rolls below are unchanged; only the thumb is tall.
+ *
+ * Legend: . transparent  L icy highlight  Y light blue  A cobalt shade
+ *         C strong navy crease (vertical palm/fingers divider + finger folds)
+ * A navy outline is derived around the silhouette automatically. */
+const THUMBS_UP_ART = [
+  '...........LLYY...',
+  '..........LLLYY...',
+  '..........LLLYY...',
+  '.........LLLYY....',
+  '.........LLLYY....',
+  '........LLLYY.....',
+  '........LLLYY.....',
+  '........LLLYA.....',
+  '.......LLLYYA.....',
+  '.......LLLYAA.....',
+  '......LLAAAAA.....',
+  '.....LAAAAAAA.....',
+  '....LLYYACLLLLLLLA',
+  '...LLYYYACLYYYYYYA',
+  '..LLYYYYACYYYYYYYA',
+  '.LLYYYYYACAAAAAAAA',
+  'LLYYYYYYACCCCCCCCC',
+  'LLYYYYYYACLLLLLLLA',
+  'LLYYYYYYACLYYYYYY.',
+  'LLYYYYYYACAAAAAAAA',
+  'LLYYYYYYACCCCCCCCC',
+  'LLYYYYYYACLLLLLLLA',
+  'LLYYYYYYACLYYYYYY.',
+  'LLYYYYYYACAAAAAAAA',
+  'LLYYYYYYACCCCCCCCC',
+  'LLAAAAAAACLLLLLLLA',
+  '.LLAAAAAACLYYYYYY.',
+  '...LLAAAACAAAAA...',
+]
+function drawThumbsUpHand(g, x, y, pal) {
+  const h = THUMBS_UP_ART.length, w = THUMBS_UP_ART[0].length
+  const on = (r, c) => r >= 0 && r < h && c >= 0 && c < w && THUMBS_UP_ART[r][c] !== '.'
+  const tones = { L: pal.belly, Y: pal.light, A: pal.body, C: C.ink }
+  // Same navy outline as Blupy and the mini, derived around the silhouette.
+  for (let r = -1; r <= h; r++) {
+    for (let c = -1; c <= w; c++) {
+      if (on(r, c)) continue
+      if (on(r - 1, c) || on(r + 1, c) || on(r, c - 1) || on(r, c + 1)) g.rect(x + c, y + r, 1, 1, C.ink)
+    }
+  }
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const tone = THUMBS_UP_ART[r][c]
+      if (tone === '.') continue
+      g.rect(x + c, y + r, 1, 1, tones[tone])
+    }
+  }
+}
+
 /* ------------------------------- the whale ------------------------------- */
 
 function drawEyes(g, x, cy, rx, ry, style, pal, lookX = 0, lookY = 0) {
@@ -1385,7 +1446,10 @@ function saveSettings(settings) {
   } catch {}
 }
 
-const MINI_SLOT_X = [142, 306, 108, 340, 74]
+// Mini helpers always line up on the left side, nearest the main star first.
+// The main mascot moves to MAIN_RIGHT_X whenever any of them is on stage.
+const MINI_SLOT_X = [200, 164, 128, 92, 56]
+const MAIN_RIGHT_X = 300
 const W = 448, H = 60, BASE_Y = 55, MAIN_R = 15, MINI_R = 6
 
 class BlupyEngine {
@@ -1481,12 +1545,24 @@ class BlupyEngine {
     // newly available slot, give it one.
     for (const m of this.minis.values()) {
       if (m.leaving || m.slot >= 0) continue
-      const idx = this.slots.findIndex(s => !s)
+      const idx = this.slots.findIndex((s, i) => i < this.settings.maxMinis && !s)
       if (idx >= 0) { m.slot = idx; this.slots[idx] = m.id }
     }
   }
 
   visibleMiniCount() { return [...this.minis.values()].filter(m => !m.leaving).length }
+
+  /** True while at least one mini Blupy is actually drawn on the left. */
+  hasMiniOnStage() {
+    const limit = this.settings.maxMinis
+    for (const m of this.minis.values()) if (m.slot >= 0 && m.slot < limit) return true
+    return false
+  }
+
+  /** Where the main mascot stands: right while mini helpers are on stage. */
+  mainX(defaultX = 224) {
+    return this.hasMiniOnStage() ? MAIN_RIGHT_X : defaultX
+  }
 
   activeTransient(now) {
     const tr = this.transient
@@ -1617,7 +1693,7 @@ class BlupyEngine {
   addMini(id, startAt = this.now()) {
     let m = this.findMini(id)
     if (m) { m.leaving = false; m.ok = true; return m }
-    const idx = this.slots.findIndex(s => !s)
+    const idx = this.slots.findIndex((s, i) => i < this.settings.maxMinis && !s)
     m = { id, slot: idx, start: startAt, phase: Math.random() * 6, leaving: false, leaveAt: 0, ok: true, greetAt: 0 }
     if (idx >= 0) this.slots[idx] = id
     else this.extraMiniCount++
@@ -1726,7 +1802,7 @@ class BlupyEngine {
       const id = ['reasoning', 'reply'].includes(this.phase) ? this.phase : 'thinking'
       return { kind: 'work', id: this.animationOn(id) ? id : 'idle' }
     }
-    if (this.visibleMiniCount() > 0) return { kind: 'work', id: 'agent' }
+    if (this.hasMiniOnStage()) return { kind: 'work', id: this.animationOn('agent') ? 'agent' : 'idle' }
     return { kind: 'idle', id: 'idle' }
   }
 
@@ -1960,13 +2036,28 @@ function drawMini(g, m, now, pal, settings) {
   const phase = now * 0.003 + m.phase
   const greet = m.greetAt && now - m.greetAt < 950
   let eye = 'normal', mouth = 'smile', armL = 'mid', armR = 'mid', shake = 0
+  let thumbs = 0
   if (m.leaving) {
-    const out = easeInOut(clamp01(leave / 0.58))
-    y -= out * 12
-    alpha = 1 - clamp01((leave - 0.42) / 0.48)
-    if (m.ok) { eye = leave < 0.75 ? 'happy' : 'closed'; mouth = leave < 0.75 ? 'happy' : 'smile'; armL = leave < 0.5 ? 'up' : 'rest'; armR = leave < 0.5 ? 'up' : 'rest' }
-    else if (m.stopReason === 'aborted') { eye = 'closed'; mouth = 'flat'; armL = 'rest'; armR = 'rest' }
-    else { eye = 'sad'; mouth = 'frown'; armL = 'rest'; armR = 'rest'; shake = Math.sin(now * 0.05) * 0.7 }
+    if (m.ok) {
+      // Job well done: stay by the laptop (which now shows a green check),
+      // pop a clear thumbs-up with the right flipper, savour a tiny proud
+      // bounce, and only then float away.
+      const exit = easeInOut(clamp01((leave - 0.42) / 0.30))
+      const bounce = Math.sin(clamp01(leave / 0.42) * Math.PI) * 1.1
+      y -= exit * 13 + bounce
+      alpha = 1 - clamp01((leave - 0.58) / 0.36)
+      thumbs = easeOut(clamp01(leave / 0.16))
+      eye = leave < 0.72 ? 'happy' : 'closed'
+      mouth = leave < 0.72 ? 'happy' : 'smile'
+      armL = leave < 0.46 ? 'up' : 'rest'
+      armR = 'up'
+    } else {
+      const out = easeInOut(clamp01(leave / 0.58))
+      y -= out * 12
+      alpha = 1 - clamp01((leave - 0.42) / 0.48)
+      if (m.stopReason === 'aborted') { eye = 'closed'; mouth = 'flat'; armL = 'rest'; armR = 'rest' }
+      else { eye = 'sad'; mouth = 'frown'; armL = 'rest'; armR = 'rest'; shake = Math.sin(now * 0.05) * 0.7 }
+    }
   } else {
     y += Math.sin(now * 0.005 + m.phase * 2) * 0.6
     if (enter < 1) { armL = 'up'; armR = 'up'; eye = 'happy' }
@@ -1976,9 +2067,14 @@ function drawMini(g, m, now, pal, settings) {
   g.ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
   paintBlupy(g, mx + shake, y, MINI_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye, mouth, armL, armR, phase: phase + Math.sin(now * 0.002 + m.phase) * 0.6 })
   drawMiniLaptop(g, mx + shake, now, phase, m)
-  if (m.leaving && m.ok && leave < 0.85) {
-    drawSpark(g, mx - 12 - leave * 5, y - 9 - leave * 4, 1, C.gold)
-    drawSpark(g, mx + 12 + leave * 4, y - 8 - leave * 6, 1, C.aqua)
+  if (thumbs > 0.01) {
+    // rises from the raised right flipper instead of simply popping into place
+    const rise = Math.round((1 - thumbs) * 4)
+    drawThumbsUpHand(g, mx + shake + 2, Math.round(y) - 35 + rise, pal)
+  }
+  if (m.leaving && m.ok && leave < 0.9) {
+    drawSpark(g, mx - 12 - leave * 5, y - 10 - leave * 4, 1, C.gold)
+    drawSpark(g, mx + 16 + leave * 4, y - 22 - leave * 4, 1, C.aqua)
   }
   g.ctx.globalAlpha = 1
 }
@@ -1994,7 +2090,9 @@ function drawSwarm(engine, g, now) {
   const settings = engine.settings
   if (settings.maxMinis <= 0 || active.length <= settings.maxMinis) return
   const text = String(active.length)
-  const cx = 224, cy = 10
+  // Sits above the mini team on the left, clear of the main star and of the
+  // controls in the top-left corner.
+  const cx = 160, cy = 10
   g.ellipse(cx + 1, cy + 1, 16, 9, 'rgba(4,12,38,0.35)'); g.ellipse(cx, cy, 16, 9, C.ink); g.ellipse(cx, cy, 14.3, 7.4, '#10284b')
   g.rect(cx - 16, cy - 9, 32, 2, C.cyan)
   drawDigits(g, text, cx - (text.length * 4 - 1) / 2 - 3, cy - 4, C.aqua)
@@ -2010,23 +2108,25 @@ function drawSwarm(engine, g, now) {
 function drawIdle(engine, g, now, pal) {
   const settings = engine.settings
   const moving = engine.motionAllowed()
+  const x = engine.mainX(224)
   const y = BASE_Y + (moving ? Math.sin(now * 0.0024) * 0.5 : 0)
-  paintBlupy(g, 224, y, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: now < engine.blinkUntil ? 'blink' : 'normal', mouth: 'smile', armL: 'rest', armR: 'rest', phase: now * 0.0018, lookX: Math.sin(now * 0.0008) * 0.15 })
+  paintBlupy(g, x, y, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: now < engine.blinkUntil ? 'blink' : 'normal', mouth: 'smile', armL: 'rest', armR: 'rest', phase: now * 0.0018, lookX: Math.sin(now * 0.0008) * 0.15 })
   if (moving) {
     const k = (now % 5600) / 5600
-    if (k < 0.62) drawBubble(g, 225 + Math.sin(k * 8) * 2.5, y - 32 - k * 16, 1.2 + k * 1.4, 0.82 * (1 - k * 0.7))
+    if (k < 0.62) drawBubble(g, x + 1 + Math.sin(k * 8) * 2.5, y - 32 - k * 16, 1.2 + k * 1.4, 0.82 * (1 - k * 0.7))
   }
 }
 
 function drawSleep(engine, g, now, pal) {
   const settings = engine.settings
   const moving = engine.motionAllowed()
+  const x = engine.mainX(224)
   const y = BASE_Y + 1 + (moving ? Math.sin(now * 0.0015) * 0.45 : 0)
-  paintBlupy(g, 224, y, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: 'sleepy', mouth: 'o', armL: 'rest', armR: 'rest', phase: now * 0.0006 })
-  if (moving) drawZzz(g, 252, 31, now * 0.00055)
+  paintBlupy(g, x, y, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: 'sleepy', mouth: 'o', armL: 'rest', armR: 'rest', phase: now * 0.0006 })
+  if (moving) drawZzz(g, x + 28, 31, now * 0.00055)
   const k = moving ? (now % 4000) / 4000 : 0.4
   const br = Math.sin(k * Math.PI) * 3.8
-  if (br > 0.5) drawBubble(g, 228 + br * 0.8, 26 - br * 0.6, br, 0.74)
+  if (br > 0.5) drawBubble(g, x + 4 + br * 0.8, 26 - br * 0.6, br, 0.74)
 }
 
 function drawWork(engine, g, now, pal, kind) {
@@ -2041,7 +2141,9 @@ function drawWork(engine, g, now, pal, kind) {
       const beat = now * 0.006
       const bob = Math.abs(Math.sin(beat * 1.7)) * 2.4
       const tilt = Math.sin(beat * 0.85) * 2.2
-      const x = 214 + tilt
+      const base = engine.mainX(214)
+      const shift = base - 214
+      const x = base + tilt
       const y = BASE_Y - bob + Math.sin(beat * 0.7) * 0.7
       paintBlupy(g, x, y, MAIN_R, {
         ...a, eye: 'normal', mouth: 'flat',
@@ -2053,14 +2155,14 @@ function drawWork(engine, g, now, pal, kind) {
       // Three idea sparks orbit the cloud; a small gear keeps turning nearby.
       for (let i = 0; i < 3; i++) {
         const ang = now * 0.0034 + i * (Math.PI * 2 / 3)
-        const sx = 270 + Math.cos(ang) * 21
+        const sx = 270 + shift + Math.cos(ang) * 21
         const sy = 21 + Math.sin(ang) * 8
         const pulse = 0.55 + 0.45 * Math.abs(Math.sin(now * 0.006 + i * 1.3))
         const col = i === 0 ? C.gold : i === 1 ? C.aqua : C.pink
         drawSpark(g, sx, sy, pulse > 0.78 ? 2 : 1, col, pulse)
         if (pulse > 0.72) drawSpark(g, sx, sy, 0, C.white, 1)
       }
-      drawGear(g, 246 + Math.sin(now * 0.0021) * 1.5, 42, phase * 2.4, C.aqua)
+      drawGear(g, 246 + shift + Math.sin(now * 0.0021) * 1.5, 42, phase * 2.4, C.aqua)
       // tiny thought bubbles drifting up from his blowhole
       for (let i = 0; i < 2; i++) {
         const k = ((now % 2600) / 2600 + i * 0.46) % 1
@@ -2069,7 +2171,7 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'reasoning': {
-      const x = 192
+      const x = engine.mainX(192)
       const thinkBeat = now * 0.007
       // Code page and laptop sit to the right: keep the bubble on the left.
       drawThoughtBubble(g, x - 28, 25 + Math.sin(thinkBeat * 0.6) * 1.2, MAIN_R, (now % 4200) / 1050, 4, C.cloud, 'left')
@@ -2092,14 +2194,14 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'reply': {
-      const x = 196
+      const x = engine.mainX(196)
       drawPage(g, x + 98, 11, 60, 42, phase, C.gold, 1.3)
       drawTinyLaptop(g, x, 52, 1, '#3f5990', C.aqua)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.008) * 0.7, MAIN_R, { ...a, eye: 'normal', mouth: 'smile', armL: 'mid', armR: 'mid', lookX: 0.9, phase: phase * 2 })
       break
     }
     case 'command': {
-      const x = COMMAND_PET_X
+      const x = engine.mainX(COMMAND_PET_X)
       const terminalX = x + COMMAND_TERMINAL_DX
       drawTerminal(g, terminalX, 43, phase, C.mint)
       drawKeyboard(g, x, 53, phase, 11)
@@ -2109,7 +2211,7 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'edit': {
-      const x = 184
+      const x = engine.mainX(184)
       drawCodePage(g, x + 96, 14, phase, true)
       drawTinyLaptop(g, x, 52, 1, '#3f5990', C.aqua)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.006) * 0.7, MAIN_R, { ...a, eye: 'focus', mouth: 'smile', armL: 'mid', armR: 'mid', lookX: 1, phase })
@@ -2119,14 +2221,14 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'read': {
-      const x = 178
+      const x = engine.mainX(178)
       drawReadPage(g, x + 112, 13, phase, 56, 39)
       drawMagnifier(g, x + 25, 26, 14, phase)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.003) * 0.6, MAIN_R, { ...a, eye: 'focus', mouth: 'smile', armL: 'rest', armR: 'up', lookX: 1, lookY: 0.2, phase })
       break
     }
     case 'web': {
-      const x = 176
+      const x = engine.mainX(176)
       drawBrowserCard(g, x + 112, 34, phase, 15)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.0035) * 0.6, MAIN_R, { ...a, eye: 'normal', mouth: 'o', armL: 'rest', armR: 'up', lookX: 1, lookY: -0.4, phase: phase * 0.7 })
       const dx = Math.round(x + 98 + Math.sin(now * 0.002) * 10), dy = Math.round(28 + Math.cos(now * 0.0026) * 6)
@@ -2134,7 +2236,7 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'computer': {
-      const x = COMPUTER_PET_X
+      const x = engine.mainX(COMPUTER_PET_X)
       // A thought bubble may accompany computer work; it lives on the left so
       // it can never collide with the monitor, mouse or their highlights.
       drawThoughtBubble(g, x - 17, BASE_Y - 29 + Math.sin(now * 0.002) * 0.8, MAIN_R, (now % 4200) / 1050, 3, C.cloud, COMPUTER_BUBBLE_SIDE)
@@ -2145,40 +2247,46 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'mail': {
+      const x = engine.mainX(180)
+      // With minis the star relocates to the right; shorten the flight path so
+      // the letter still takes off beside him and never leaves the stage.
+      const flightStart = engine.hasMiniOnStage() ? x + 20 : 260
+      const flightSpan = engine.hasMiniOnStage() ? 104 : 150
       const cyc = (now % 1850) / 1850
       for (let i = 1; i <= 5; i++) {
         const k = cyc - i * 0.045
         if (k < 0) continue
         g.ctx.globalAlpha = (1 - i / 6) * 0.7
-        drawSpark(g, 260 + k * 150, 44 - Math.sin(k * Math.PI) * 28 - k * 9, i % 2 ? 1 : 0, i % 2 ? C.cloud : C.aqua)
+        drawSpark(g, flightStart + k * flightSpan, 44 - Math.sin(k * Math.PI) * 28 - k * 9, i % 2 ? 1 : 0, i % 2 ? C.cloud : C.aqua)
         g.ctx.globalAlpha = 1
       }
-      drawPlane(g, 260 + cyc * 150, 44 - Math.sin(cyc * Math.PI) * 28 - cyc * 9, 6.2, -0.14 - Math.sin(cyc * Math.PI) * 0.28)
-      paintBlupy(g, 180, BASE_Y + Math.abs(Math.sin(now * 0.006)) * 1.5, MAIN_R, { ...a, eye: 'happy', mouth: 'happy', armL: 'rest', armR: 'wave', lookX: 1, phase: phase * 2 })
+      drawPlane(g, flightStart + cyc * flightSpan, 44 - Math.sin(cyc * Math.PI) * 28 - cyc * 9, 6.2, -0.14 - Math.sin(cyc * Math.PI) * 0.28)
+      paintBlupy(g, x, BASE_Y + Math.abs(Math.sin(now * 0.006)) * 1.5, MAIN_R, { ...a, eye: 'happy', mouth: 'happy', armL: 'rest', armR: 'wave', lookX: 1, phase: phase * 2 })
       break
     }
     case 'schedule': {
-      const x = 180
+      const x = engine.mainX(180)
       drawClock(g, x + 112, 20, 11, now * 0.001)
       drawNote(g, x + 12, 29 + Math.sin(now * 0.005) * 0.8, phase, 1)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.004) * 0.6, MAIN_R, { ...a, eye: 'normal', mouth: 'flat', armL: 'rest', armR: 'head', lookX: 0.8, lookY: -0.6, phase })
       break
     }
     case 'plan': {
-      const x = 180
+      const x = engine.mainX(180)
       drawBlueprint(g, x + 112, 12, now * 0.0015)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.004) * 0.6, MAIN_R, { ...a, eye: 'focus', mouth: 'smile', armL: 'rest', armR: 'up', lookX: 1, lookY: -0.2, phase })
       if (Math.sin(now * 0.006) > 0.1) { g.ellipse(x + 22, 20, 4.2, 4.8, C.ink); g.ellipse(x + 22, 20, 3.3, 3.8, C.yellow); g.rect(x + 20, 24, 4, 2, C.grayDark); drawSpark(g, x + 31, 17, 1, C.gold); drawSpark(g, x + 13, 17, 1, C.gold) }
       break
     }
     case 'agent': {
+      const x = engine.mainX(224)
       const active = [...engine.minis.values()].filter(m => !m.leaving && m.slot >= 0 && m.slot < settings.maxMinis)
       let look = 0
-      if (active.length) look = Math.sign(active.reduce((s, m) => s + MINI_SLOT_X[m.slot], 0) / active.length - 224)
+      if (active.length) look = Math.sign(active.reduce((s, m) => s + MINI_SLOT_X[m.slot], 0) / active.length - x)
       const choose = Math.sin(now * 0.0022) > 0
-      paintBlupy(g, 224, BASE_Y + Math.sin(now * 0.0036) * 0.7, MAIN_R, { ...a, eye: 'normal', mouth: active.length ? 'smile' : 'o', armL: 'rest', armR: active.length && choose ? 'mid' : active.length ? 'up' : 'rest', lookX: look || 0.3, lookY: active.length ? 0.3 : -0.5, phase })
+      paintBlupy(g, x, BASE_Y + Math.sin(now * 0.0036) * 0.7, MAIN_R, { ...a, eye: 'normal', mouth: active.length ? 'smile' : 'o', armL: 'rest', armR: active.length && choose ? 'mid' : active.length ? 'up' : 'rest', lookX: look || 0.3, lookY: active.length ? 0.3 : -0.5, phase })
       if (active.length) {
-        const bx = 255, by = 30
+        const bx = x + 31, by = 30
         g.rect(bx - 7, by - 9, 14, 18, C.ink); g.rect(bx - 6, by - 8, 12, 16, '#f7e9bc'); g.rect(bx - 3, by - 10, 6, 3, C.grayDark)
         g.rect(bx - 4, by - 4, 3, 2, C.green); g.rect(bx - 4, by + 1, 3, 2, C.gold); g.rect(bx, by - 4, 6, 1, C.grayDark); g.rect(bx, by + 1, 6, 1, C.grayDark)
         drawSpark(g, bx + 16, by - 12 + Math.sin(now * 0.004) * 1.5, 1, C.gold)
@@ -2186,14 +2294,14 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     case 'wait': {
-      const x = 196
+      const x = engine.mainX(196)
       drawHourglass(g, x + 76, 24, phase, 0.9)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.003) * 0.5, MAIN_R, { ...a, eye: 'normal', mouth: 'flat', armL: 'rest', armR: 'rest', lookX: 0.6, lookY: -0.5, phase })
       for (let i = 0; i < 3; i++) { const on = (Math.floor(now / 260) + i) % 3 === 0; g.rect(x + 58 + i * 7, 27, 3, 2, on ? C.gold : 'rgba(134,159,201,0.45)') }
       break
     }
     case 'present': {
-      const x = 192, gx = x + 82, gy = 34 + Math.round(Math.sin(now * 0.004) * 1.5)
+      const x = engine.mainX(192), gx = x + 82, gy = 34 + Math.round(Math.sin(now * 0.004) * 1.5)
       g.rect(gx - 11, gy - 8, 22, 20, C.ink); g.rect(gx - 9, gy - 6, 18, 16, C.gold); g.rect(gx - 9, gy - 6, 18, 5, C.yellow); g.rect(gx - 2, gy - 6, 4, 16, C.coral)
       g.rect(gx - 6, gy - 12, 5, 6, C.ink); g.rect(gx + 1, gy - 12, 5, 6, C.ink); g.rect(gx - 5, gy - 11, 4, 4, C.coral); g.rect(gx + 1, gy - 11, 4, 4, C.coral)
       drawSpark(g, gx - 17, gy - 8, 1, C.gold); drawSpark(g, gx + 17, gy + 2, 1, C.aqua)
@@ -2201,7 +2309,7 @@ function drawWork(engine, g, now, pal, kind) {
       break
     }
     default: {
-      const x = 192
+      const x = engine.mainX(192)
       drawGear(g, x + 86, 22, phase, C.aqua)
       paintBlupy(g, x, BASE_Y + Math.sin(now * 0.004) * 0.6, MAIN_R, { ...a, eye: 'focus', mouth: 'smile', armL: 'rest', armR: 'up', lookX: 0.8, lookY: -0.5, phase })
       break
@@ -2217,7 +2325,7 @@ function drawDone(engine, g, now, pal, tr) {
   const p = clamp01((now - tr.start) / tr.dur)
   const soft = tr.soft === true
   const hop = Math.abs(Math.sin(p * Math.PI * (soft ? 1 : 2))) * (soft ? 3.2 : 7.5)
-  const x = 224
+  const x = engine.mainX(224)
   g.ellipse(x, BASE_Y + 1.5, 17 - hop * 0.4, 2.2 - hop * 0.1, `rgba(81,191,255,${0.14 + hop * 0.025})`)
   if (!soft) {
     drawFireworks(g, x, 31, p)
@@ -2249,7 +2357,7 @@ function drawGreet(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
   const bounce = Math.abs(Math.sin(p * Math.PI * 2.4)) * (p < 0.86 ? 2.2 : 0)
-  const x = 224
+  const x = engine.mainX(224)
   paintBlupy(g, x, BASE_Y - bounce, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: p > 0.42 && p < 0.62 ? 'wink' : 'happy', mouth: 'happy', armL: 'rest', armR: p < 0.86 ? 'wave' : 'rest', phase: now * 0.003 })
   for (let i = 0; i < 3; i++) {
     const k = clamp01((p - i * 0.13) / 0.62)
@@ -2265,11 +2373,12 @@ function drawGreet(engine, g, now, pal, tr) {
 function drawStopped(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
-  paintBlupy(g, 224, BASE_Y + Math.sin(p * Math.PI * 2) * 0.5, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: p < 0.5 ? 'normal' : 'blink', mouth: 'flat', armL: 'rest', armR: 'rest', phase: now * 0.0015 })
+  const x = engine.mainX(224)
+  paintBlupy(g, x, BASE_Y + Math.sin(p * Math.PI * 2) * 0.5, MAIN_R, { pal, hat: settings.hat, face: settings.face, body: settings.body, eye: p < 0.5 ? 'normal' : 'blink', mouth: 'flat', armL: 'rest', armR: 'rest', phase: now * 0.0015 })
   const k = clamp01(p / 0.8)
   g.ctx.globalAlpha = (1 - k) * 0.65
-  g.ellipse(248 + k * 12, 37 - k * 8, 4 + k * 2, 2.4 + k, C.cloud)
-  g.ellipse(243 + k * 12, 38 - k * 6, 2.3 + k, 1.8 + k, C.cloud)
+  g.ellipse(x + 24 + k * 12, 37 - k * 8, 4 + k * 2, 2.4 + k, C.cloud)
+  g.ellipse(x + 19 + k * 12, 38 - k * 6, 2.3 + k, 1.8 + k, C.cloud)
   g.ctx.globalAlpha = 1
 }
 
@@ -2277,7 +2386,7 @@ function drawError(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
   const failure = tr.failure || 'other'
-  const x = 200
+  const x = engine.mainX(200)
   const a = { pal, hat: settings.hat, face: settings.face, body: settings.body }
   if (failure === 'limit') {
     drawKeyboard(g, x, 55, 0, 13)
@@ -2319,7 +2428,7 @@ function drawArrive(engine, g, now, pal, tr) {
   const settings = engine.settings
   const p = clamp01((now - tr.start) / tr.dur)
   const v = tr.variant ?? 0
-  const x = 224
+  const x = engine.mainX(224)
   const phase = now * 0.0018
   const a = { pal, hat: settings.hat, face: settings.face, body: settings.body, phase }
   if (v === 0) {
@@ -3333,7 +3442,7 @@ const PT = {
   'aria.pet': 'Blupy, o bichinho azul do DSH',
   'aria.hint': 'Clique para cumprimentar. Clique com o botão direito para abrir o guarda-roupa.',
   'size': 'Tamanho', 'size.sm': 'Pequeno', 'size.md': 'Médio', 'size.lg': 'Grande',
-  'minis': 'Mini-ajudantes', 'minis.help': 'Quantos minis podem trabalhar ao lado dele quando o DSH executa subagentes. Se vierem mais, aparece um contador.',
+  'minis': 'Mini-ajudantes', 'minis.help': 'Quantos mini Blupys podem trabalhar à esquerda dele quando o DSH executa subagentes; o principal fica à direita. Se vierem mais, aparece um contador.',
   'minis.zero': 'Nenhum', 'minis.one': '1 mini',
   'idleRate': 'Frequência das brincadeiras', 'idle.frequent': 'Frequente (~25 s)', 'idle.normal': 'Normal (~1 min)', 'idle.rare': 'Rara (~2,5 min)',
   'nap': 'Soneca quando fico em silêncio', 'nap.0': 'Nunca dormir', 'nap.2': 'Depois de 2 min', 'nap.5': 'Depois de 5 min', 'nap.10': 'Depois de 10 min',
@@ -3419,7 +3528,7 @@ const EN_OVERRIDE = {
   'aria.pet': 'Blupy, the little blue DSH buddy',
   'aria.hint': 'Click to say hello. Right-click to open the wardrobe.',
   'size': 'Size', 'size.sm': 'Small', 'size.md': 'Medium', 'size.lg': 'Large',
-  'minis': 'Mini helpers', 'minis.help': 'How many minis may work beside him when DSH runs subagents. If more turn up, a counter appears.',
+  'minis': 'Mini helpers', 'minis.help': 'How many mini Blupys may work to his left while the main star stays on the right when DSH runs subagents. If more turn up, a counter appears.',
   'minis.zero': 'None', 'minis.one': '1 mini',
   'idleRate': 'Little breaks frequency', 'idle.frequent': 'Frequent (~25 s)', 'idle.normal': 'Normal (~1 min)', 'idle.rare': 'Rare (~2.5 min)',
   'nap': 'Nap when I am quiet', 'nap.0': 'Never nap', 'nap.2': 'After 2 min', 'nap.5': 'After 5 min', 'nap.10': 'After 10 min',
