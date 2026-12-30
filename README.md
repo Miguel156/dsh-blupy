@@ -6,7 +6,7 @@
 
 **Blupy é um bonequinho baleinha azul em pixel art para o DeepSeek Harness (DSH).** Ele mora na faixa abaixo do compositor e encena o que o agente está fazendo — pensa, roda comandos, edita código, lê, navega, escreve respostas, comemora, dorme, brinca enquanto espera e acompanha os subagentes como mini-ajudantes. Inspirado nas ideias do [busy-clawd](https://github.com/samyin999/busy-clawd), é um projeto independente e **não uma cópia**: código e arte são originais, e o personagem não é o Clawd nem usa a marca da Anthropic.
 
-[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.3-4d6bfe)](package.json) [![Testes](https://img.shields.io/badge/testes-33%20passando-2bbb8a)](tests) [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-88a8ff)](LICENSE) [![Rede](https://img.shields.io/badge/rede-nenhuma%20requisi%C3%A7%C3%A3o%20externa-7a869d)](#privacidade-e-permiss%C3%B5es)
+[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.3-4d6bfe)](package.json) [![Testes](https://img.shields.io/badge/testes-34%20passando-2bbb8a)](tests) [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-88a8ff)](LICENSE) [![Rede](https://img.shields.io/badge/rede-nenhuma%20requisi%C3%A7%C3%A3o%20externa-7a869d)](#privacidade-e-permiss%C3%B5es)
 
 > Projeto de fã, não afiliado nem endossado pela DeepSeek ou pela Anthropic. DeepSeek e DeepSeek Harness são marcas de seus donos. O Blupy é um personagem original; o busy-clawd foi inspiração conceitual.
 
@@ -38,7 +38,7 @@ O mapeamento é feito **pelo nome da ferramenta e pelo tipo do evento**, nunca p
 - **29 brincadeiras ociosas** — bolhas subindo, espirro, bocejo comprido, alongamento, dancinha e cantarola com notas e claves musicais, peixinho visitante, água-viva, arco-íris no jato, estrela cadente, esconde-esconde contando, bolha gigante que estoura, coceira, pulinhos, pirueta com salto e flip de acrobata, soluço, hipnose com relógio de bolso, cochicho com onomatopeias, soneca rápida, montinho de bolhas, carinho, aceno, escovando os dentes, a encenação “Do a barrel roll” com o coelho piloto assustando o Blupy e mais. Dá para desligar cada uma e **experimentar qualquer uma na hora** pela aba Animações.
 - **Prévia sem estorvo** — cada brincadeira tem um botão **Experimentar**. Ao clicar, o guarda-roupa fecha para você ver a animação rodando no palco de verdade; quando ela termina, o painel volta sozinho exatamente onde você parou (mesma aba, rolagem e botão em foco).
 - **Mini-ajudantes** — cada subagente vira um mini Blupy trabalhando no laptop, até o limite escolhido (padrão 5, de 0 a 5). Sempre que há subagentes em cena, os mini Blupys ficam alinhados à esquerda e o Blupy principal se posiciona à direita. Quando um mini conclui com sucesso, ele fica ao lado do laptop com o visto verde, dá um joinha, uma puladinha orgulhosa, e só então flutua para fora; se falhar, aparece um X vermelho e ele sai triste, sem joinha. Se chegarem mais do que o limite, até cinco miniaturas aparecem e um contador com bolinhas orbitando fica acima do grupo à esquerda.
-- **Barra inferior organizada** — no modo padrão, os indicadores do DSH (turnos/etapas, tokens, acertos no cache e contexto) ficam juntos à esquerda, alinhados à borda do cartão do compositor e sem texto cortado; o Blupy fica à direita, dentro dos limites desse cartão, com os botões ao lado. Ao minimizar, a pílula “Mostrar Blupy” acompanha o canto direito.
+- **Barra inferior organizada** — no modo padrão, os indicadores do DSH (turnos/etapas, tokens, acertos no cache e contexto) ficam juntos à esquerda, alinhados à borda do cartão do compositor e sem texto cortado; o Blupy fica à direita, dentro dos limites desse cartão. Os botões de configurações e minimizar ficam escondidos por padrão e aparecem suavemente ao passar o mouse sobre o Blupy (ou ao chegar neles pelo teclado); em telas de toque, ficam sempre visíveis. Ao minimizar, a pílula “Mostrar Blupy” acompanha o canto direito.
 - **Guarda-roupa** — abra com o **botão de engrenagem** ou com o **botão direito** no Blupy. São **23 figurinos prontos**, **8 paletas** (Cobalto, Meia-noite, Aurora, Violeta, Coral, Esmeralda, Solar e Gelo) e **30 acessórios** para misturar: 15 chapéus, 6 itens de rosto e 9 itens de corpo. Escolher um acessório transforma o visual em “Personalizado”.
 - **Idioma do Blupy** — escolha explícita entre **Automático (idioma do DSH)**, **Português** e **English** em Ajustes. A troca vale na hora para o guarda-roupa, botões, rótulos e legenda ao vivo, sem depender do idioma da interface do DSH.
 - **Posição e minimização** — o padrão continua embaixo do compositor. Em Ajustes → Posição, escolha **Sobre a conversa** para o Blupy flutuar **acima da caixa de mensagem, em cima do texto**, sem reservar espaço no layout; dá para alinhar à esquerda, centro ou direita. À direita, ele fica no canto direito acima do compositor, na área livre ao lado da conversa. O botão **“–”** ao lado da engrenagem minimiza o mascote para uma pílula discreta **“Mostrar Blupy”**, que o traz de volta com um clique.
@@ -52,7 +52,7 @@ Tudo é desenhado em um canvas de 448 × 60 pixels lógicos com filtro nearest-n
 ## Como usar
 
 1. **Clique no Blupy** para receber um “oi” (aceno, corações e piscadinha).
-2. **Clique com o botão direito** nele — ou no botão de engrenagem no canto superior esquerdo da faixa (no modo sobreposição, logo acima dele) — para abrir o **Guarda-roupa do Blupy**. O botão **“–”** ao lado minimiza o mascote; para trazê-lo de volta, clique na pílula **“Mostrar Blupy”**.
+2. **Clique com o botão direito** nele — ou passe o mouse sobre o Blupy para revelar os botões e clique na **engrenagem** (no modo sobreposição, logo acima dele) — para abrir o **Guarda-roupa do Blupy**. O botão **“–”** ao lado minimiza o mascote; para trazê-lo de volta, clique na pílula **“Mostrar Blupy”**.
 3. Navegue pelas abas **Figurinos**, **Acessórios**, **Animações** e **Ajustes**. Tudo é salvo na hora no armazenamento local do navegador deste computador e sobrevive a recarregamentos e novas sessões.
 4. Para fechar, use o **X**, `Esc` ou clique fora do painel.
 
@@ -78,7 +78,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.4.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.4.0/dsh-blupy-1.4.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.4.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.4.1/dsh-blupy-1.4.1.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 
@@ -131,7 +131,7 @@ Sem dependências externas. Precisa apenas de Node 24+ para compilar/testar.
 
 ```sh
 node scripts/build-client.mjs     # gera client.js a partir de src/client/*.js
-node --test tests/*.test.mjs      # 33 testes: Host, privacidade, long-poll, desenho, estado, prévia e layout
+node --test tests/*.test.mjs      # 34 testes: Host, privacidade, long-poll, desenho, estado, prévia e layout
 ```
 
 O `client.js` é um único artefato no formato do `window.__ModuleLoader__` do DSH, gerado por concatenação dos fontes em `src/client/`. Edite os fontes e rode o build; não edite `client.js` à mão.

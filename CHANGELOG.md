@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 — 2026-12-30
+
+- **Botões do Blupy só aparecem ao passar o mouse:** a engrenagem de configurações e o botão de minimizar agora ficam totalmente ocultos e sem capturar cliques por padrão, deixando a barra limpa. Ao passar o mouse sobre o Blupy (no modo padrão ou sobre a conversa), os dois surgem suavemente com um fade curto de 0,16 s e uma leve subida de 3 px; ao levar o ponteiro até eles, continuam visíveis e clicáveis. Saíram de cena, somem de novo. Também aparecem ao navegar com Tab até eles (`focus-within`), e em telas sem hover/toque permanecem sempre visíveis para não ficarem inalcançáveis. Com `prefers-reduced-motion`, o fade é desligado. Nada das ações de configurações ou minimizar mudou; o modo sobreposição mantém a centralização dos botões. A suíte ganhou um teste de regressão do CSS — agora são 34 testes automáticos.
+
 ## 1.4.0 — 2026-12-29
 
 - **Subagentes em cena: miniaturas à esquerda, Blupy principal à direita:** sempre que há mini-ajudantes visíveis, o Blupy principal se muda para o lado direito do palco (x=300) e os pequenos ficam alinhados à esquerda. As cinco posições agora são `[200, 164, 128, 92, 56]`: o primeiro mini aparece mais perto do principal e os seguintes se espalham para a esquerda, com 36 px entre eles. O limite continua configurável de 0 a 5 (padrão 5). Se chegarem mais subagentes do que o limite, apenas até cinco mini Blupys são desenhados; os excedentes aparecem no contador com bolinhas, que agora flutua acima do grupo à esquerda, longe do balão de pensamento e dos botões. O clique nos minis acompanhou as novas posições.

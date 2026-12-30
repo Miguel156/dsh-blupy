@@ -36,7 +36,7 @@ Tools are mapped **by tool name and event type**, never by their contents. Unkno
 - **29 idle tricks** — rising bubbles, sneeze, a big stretchy yawn, stretching, dancing and humming with real music notes and clefs, visiting fish, jellyfish, rainbow spout, shooting star, counting peekaboo, a giant bubble that pops, itchy flipper, hops, an acrobatic leap-and-flip pirouette, hiccups, pocket-watch hypnosis, whispering with nonsense onomatopoeia, quick nap, bubble pile, head pat, wave, brushing his teeth, the “Do a barrel roll” skit where the pilot rabbit startles Blupy and more. Each can be switched off, and any of them can be **tried live** from the Animations tab.
 - **Unobstructed previews** — every trick has a **Try it** button. Clicking it closes the wardrobe so you can watch the animation on the real stage; when it finishes, the panel comes back exactly where you left it (same tab, scroll position and focused button).
 - **Mini helpers** — each subagent becomes a tiny Blupy working at a laptop, up to your chosen limit (default 5, range 0–5). Whenever subagents are on stage, the tiny Blupys line up on the left and the main Blupy moves to the right. A mini that finishes successfully stays by its laptop with the green check, gives a thumbs-up and a proud little bounce, and only then floats away; failures show a red X and leave sadly, without a thumbs-up. More than the limit keeps at most five miniatures on stage and shows a counter with orbiting dots above the left-hand group.
-- **Tidy bottom bar** — in the default mode, the DSH readings (turns/steps, speed, tokens, cache hits and context) sit together on the left, flush with the composer card edge and with no clipped text; Blupy stays on the right inside that same card's bounds, with its buttons beside him. When minimized, the “Show Blupy” pill follows the right corner.
+- **Tidy bottom bar** — in the default mode, the DSH readings (turns/steps, speed, tokens, cache hits and context) sit together on the left, flush with the composer card edge and with no clipped text; Blupy stays on the right inside that same card's bounds. The settings and minimize buttons stay hidden by default and fade in when the mouse hovers over Blupy (or when they receive keyboard focus); on touch screens they remain visible. When minimized, the “Show Blupy” pill follows the right corner.
 - **Wardrobe** — open with the **gear button** or **right-click** on Blupy. There are **23 ready-made outfits**, **8 palettes** (Cobalt, Midnight, Aurora, Violet, Coral, Emerald, Solar, Ice) and **30 mix-and-match accessories**: 15 hats, 6 face items, 9 body items. Picking any accessory switches the look to “Custom”.
 - **Blupy’s language** — an explicit choice of **Automatic (DSH language)**, **Português** or **English** in Settings. It switches the wardrobe, buttons, labels and live caption right away, regardless of the DSH interface language.
 - **Position and minimize** — the default stays below the composer. Under Settings → Position, choose **Over the chat** to float Blupy **above the message box, on top of the transcript**, without reserving layout space; you can align him left, center or right. On the right, he sits in the free corner above the composer beside the transcript. The **“–”** button next to the gear minimizes him into a small **“Show Blupy”** pill that restores him with one click.
@@ -49,7 +49,7 @@ Everything is painted on a 448 × 60 logical-pixel canvas with nearest-neighbour
 ## Using him
 
 1. **Click Blupy** for a hello (wave, hearts and a wink).
-2. **Right-click him** — or use the gear button at the top-left of his strip (just above him in overlay mode) — to open **Blupy's wardrobe**. The **“–”** button next to it minimizes him; click the **“Show Blupy”** pill to bring him back.
+2. **Right-click him** — or hover over Blupy to reveal the buttons and use the **gear** at the top-left of his strip (just above him in overlay mode) — to open **Blupy's wardrobe**. The **“–”** button next to it minimizes him; click the **“Show Blupy”** pill to bring him back.
 3. Browse **Outfits**, **Accessories**, **Animations** and **Settings**. Choices save immediately in this computer's browser storage and survive reloads and new sessions.
 4. Close with **X**, `Esc` or a click outside.
 
@@ -75,7 +75,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.4.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.4.0/dsh-blupy-1.4.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.4.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.4.1/dsh-blupy-1.4.1.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 
@@ -127,7 +127,7 @@ No external dependencies; Node 24+ is enough.
 
 ```sh
 node scripts/build-client.mjs     # regenerate client.js from src/client/*.js
-node --test tests/*.test.mjs      # 33 tests: Host, privacy, long-poll, rendering, state, preview and layout
+node --test tests/*.test.mjs      # 34 tests: Host, privacy, long-poll, rendering, state, preview and layout
 ```
 
 `client.js` is one artifact in DSH's `window.__ModuleLoader__` format, concatenated from `src/client/`. Edit the sources and run the build; do not edit `client.js` by hand. Host code is `index.js`; locale metadata is in `locale/`; live-UI screenshots are in `docs/art/`.

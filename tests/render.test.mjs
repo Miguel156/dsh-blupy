@@ -257,6 +257,21 @@ test('docked layout gives the DSH readings the full row and pins Blupy to the ri
   assert.match(CSS, /\.bd-controls\{position:absolute;left:calc\(50% - 190px\);top:8px/)
 })
 
+test('mascot controls stay hidden until hovered or focused and remain available without hover', () => {
+  // Hidden by default and click-through, so the two round buttons no longer
+  // float in the strip until the pointer is over Blupy (dock or overlay).
+  assert.match(CSS, /\.bd-controls\{[^}]*pointer-events:none;opacity:0;translate:0 -3px;transition:opacity \.16s ease,translate \.16s ease\}/)
+  // Revealed while hovering either interactive mascot surface, the controls
+  // themselves (so the pointer can travel from Blupy to them), or via Tab.
+  assert.ok(CSS.includes('.bd-pet-canvas:hover~.bd-controls,.bd-overlay-hit:hover~.bd-controls,.bd-controls:hover,.bd-controls:focus-within{opacity:1;translate:0 0;pointer-events:auto}'))
+  // Touch devices without hover keep them permanently visible.
+  assert.ok(CSS.includes('@media (hover:none){.bd-controls{opacity:1;translate:0 0;pointer-events:auto}}'))
+  // Overlay centering uses transform and is preserved alongside the fade.
+  assert.ok(CSS.includes('.bd-stage-overlay .bd-controls{left:50%;top:1px;bottom:auto;transform:translateX(-50%)}'))
+  // Reduced motion removes the fade/slide.
+  assert.match(CSS, /@media \(prefers-reduced-motion:reduce\)\{\s*\.bd-preset,\.bd-chip,\.bd-ctl,\.bd-controls,\.bd-restore,\.bd-pet-canvas\{transition:none\}/)
+})
+
 test('renders mini helpers without throwing', () => {
   const { engine, canvas } = makeEngine({ ...DEFAULT_SETTINGS, maxMinis: 3, motion: 'always' })
   engine.transient = null
