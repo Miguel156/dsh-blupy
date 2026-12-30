@@ -78,7 +78,7 @@ O DSH pede reinício ou recarrega sozinho conforme a versão. Se o Blupy não ap
 
 ### Do pacote de release
 
-Baixe [dsh-blupy-1.5.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.5.0/dsh-blupy-1.5.0.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
+Baixe [dsh-blupy-1.5.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.5.1/dsh-blupy-1.5.1.tgz) e instale-o pelo gerenciador de plugins do DSH (ou `dsh plugin add <arquivo-ou-url>`). A release traz também o SHA-256.
 
 ### De um clone local
 
@@ -92,7 +92,7 @@ Depois, em **Plugins → Adicionar plugin**, escolha a pasta local. O pacote nã
 
 ### Requisitos
 
-- **DeepSeek Harness `^0.4.0-rc.1`** no perfil Web/Desktop. A v1.5.0 foi verificada no DSH `0.4.0-rc.1` com o CLI empacotado no Windows 11: composição do bundle, inicialização do servidor Web, rota de saúde e long-poll do mascote, além do artefato do Cliente no grafo de boot. A rota usa `ctx.connection.fetch`, compatível com navegador e Electron. Para DSH 0.3, use a v1.4.1.
+- **DeepSeek Harness `^0.4.0-rc.1`** no perfil Web/Desktop. A linha v1.5 foi verificada no DSH `0.4.0-rc.1` com o CLI empacotado no Windows 11: composição do bundle, inicialização do servidor Web, rota de saúde e long-poll do mascote, além do artefato do Cliente no grafo de boot. A rota usa `ctx.connection.fetch`, compatível com navegador e Electron. Para DSH 0.3, use a v1.4.1.
 - Nenhum Node/pnpm em tempo de execução é necessário para usar o plugin.
 
 ## Privacidade e permissões

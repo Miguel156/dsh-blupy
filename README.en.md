@@ -75,7 +75,7 @@ If Blupy does not show up right away, reload the window; if DSH asks for a resta
 
 ### From the release tarball
 
-Download [dsh-blupy-1.5.0.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.5.0/dsh-blupy-1.5.0.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
+Download [dsh-blupy-1.5.1.tgz](https://github.com/Miguel156/dsh-blupy/releases/download/v1.5.1/dsh-blupy-1.5.1.tgz) and install it through the plugin manager (or `dsh plugin add <file-or-url>`). The release also carries its SHA-256.
 
 ### From a local clone
 
@@ -89,7 +89,7 @@ Then choose the local folder in **Plugins → Add plugin**. The package has no d
 
 ### Requirements
 
-- **DeepSeek Harness `^0.4.0-rc.1`** on the Web/Desktop profile. v1.5.0 was verified on DSH `0.4.0-rc.1` with the packaged CLI on Windows 11: bundle composition, Web server boot, the mascot health and long-poll routes, and the Client artifact in the boot graph. The route uses `ctx.connection.fetch`, which works in both the browser and Electron. Use v1.4.1 for DSH 0.3.
+- **DeepSeek Harness `^0.4.0-rc.1`** on the Web/Desktop profile. The v1.5 line was verified on DSH `0.4.0-rc.1` with the packaged CLI on Windows 11: bundle composition, Web server boot, the mascot health and long-poll routes, and the Client artifact in the boot graph. The route uses `ctx.connection.fetch`, which works in both the browser and Electron. Use v1.4.1 for DSH 0.3.
 
 ## Privacy and permissions
 

@@ -6,7 +6,7 @@ import { BlupyHub, apply, categorizeTool, classifyFailure, turnOutcome, PROTOCOL
 test('manifest targets the DSH 0.4 release line and keeps its bundle/client entries', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.equal(pkg.name, 'dsh-blupy')
-  assert.equal(pkg.version, '1.5.0')
+  assert.equal(pkg.version, '1.5.1')
   assert.equal(pkg.engines.dsh, '^0.4.0-rc.1')
   assert.equal(pkg.dependencies, undefined)
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')

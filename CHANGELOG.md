@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 — 2026-12-30
+
+- **Indicadores e Blupy de volta ao espaço do cartão do chat no DSH 0.4:** a nova `.dock` do compositor passou a zerar as variáveis `--dsh-composer-card-max-width` e `--dsh-chat-content-width` em si mesma; além disso, `--dsh-chat-content-width-resolved` é registrada com `@property inherits:false`, valendo `0px` fora do corpo da conversa. Assim, o `width:min(var(--dsh-composer-card-max-width),100%)` do Blupy virava inválido e a barra esticava pela largura inteira da área de conversa, com os indicadores na extrema esquerda e o mascote na extrema direita. Agora o elemento pai imediato da `.dock` — que ainda herda a largura do cartão antes do reset — captura `--dsh-composer-card-max-width` e a repassa à `.dock` pela variável própria `--bd-chat-width`. A barra usa `width:min(var(--bd-chat-width,100%),100%)`, mantendo indicadores e Blupy dentro da mesma largura do cartão do chat em qualquer tamanho de janela. A suíte segue com 35 testes automáticos verdes.
+
 ## 1.5.0 — 2026-12-30
 
 - **Compatibilidade com DSH 0.4.0-rc.1:** o plugin voltou a carregar na versão nova do DeepSeek Harness. O manifesto declarava `engines.dsh: ^0.3.0-rc.3` e, por isso, era recusado com `incompatible-version` mesmo estando habilitado no perfil. O requisito agora é `^0.4.0-rc.1`. Quem ainda usa DSH 0.3 deve continuar na v1.4.1; a v1.5.0 atende à linha 0.4.

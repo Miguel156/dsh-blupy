@@ -249,7 +249,12 @@ test('docked layout gives the DSH readings the full row and pins Blupy to the ri
   // The stylesheet makes the dock fill the composer column, lets the stock
   // readings keep natural width (no ellipsis), moves the context meter into
   // that left-hand group and gives the mascot auto margin at order 99.
-  assert.match(CSS, /\[data-composer-dock\]:has\(\.bd-stage,\.bd-restore-wrap\)\{[^}]*width:min\(var\(--dsh-composer-card-max-width,100%\),100%\)[^}]*align-self:center;justify-content:flex-start\}/)
+  // DSH 0.4 resets --dsh-composer-card-max-width on .dock itself, and its
+  // resolved-width variable is registered with inherits:false (so it is 0px
+  // there). The parent still inherits the card width, so capture it there and
+  // pass it down to the dock through our own inherited custom property.
+  assert.ok(CSS.includes('*:has(> [data-composer-dock]):has(.bd-stage,.bd-restore-wrap){--bd-chat-width:var(--dsh-composer-card-max-width,100%)}'))
+  assert.ok(CSS.includes('[data-composer-dock]:has(.bd-stage,.bd-restore-wrap){box-sizing:border-box;width:min(var(--bd-chat-width,100%),100%);max-width:100%;align-self:center;justify-content:flex-start}'))
   assert.match(CSS, /\[data-composer-dock\] \[data-composer-stat\]\{flex:0 0 auto\}/)
   assert.match(CSS, /\[data-composer-dock\] \.bd-stage\{order:99;flex:0 1 var\(--bd-dock-w,620px\);width:var\(--bd-dock-w,620px\);min-width:0;max-width:100%;margin-left:auto\}/)
   assert.match(CSS, /\[data-composer-dock\] \.bd-restore-wrap\{order:99;[^}]*margin-left:auto/)
